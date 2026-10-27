@@ -23,7 +23,6 @@
     </script>
     <style>
         body { font-family: 'Cairo', sans-serif; }
-        /* Toast Animation */
         @keyframes fadeInOut {
             0% { opacity: 0; transform: translateY(20px); }
             10% { opacity: 1; transform: translateY(0); }
@@ -69,8 +68,8 @@
                 <p class="font-bold text-slate-700 mb-1"><i class="fa-solid fa-circle-info text-indigo-600 ml-1"></i> الحسابات التجريبية:</p>
                 <p>• <b>مدير النظام:</b> admin / 123</p>
                 <p>• <b>المشرف الميداني:</b> supervisor / 123</p>
-                <p>• <b>المفتش العام (رفع ومراجعة):</b> inspector / 123</p>
-                <p>• <b>فني الدمام:</b> tech_dammam / 123</p>
+                <p>• <b>المفتش العام:</b> inspector / 123</p>
+                <p>• <b>الفني:</b> tech_dammam / 123</p>
             </div>
         </div>
     </div>
@@ -118,17 +117,17 @@
                     </div>
                     <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
                         <div>
-                            <p class="text-sm text-slate-500 font-medium">تم إنجازها</p>
-                            <h3 id="stat-completed" class="text-2xl font-bold text-emerald-600 mt-1">0</h3>
+                            <p class="text-sm text-slate-500 font-medium">بانتظار المشرف والمفتش</p>
+                            <h3 id="stat-completed" class="text-2xl font-bold text-indigo-600 mt-1">0</h3>
                         </div>
-                        <div class="bg-emerald-50 text-emerald-600 p-3.5 rounded-xl"><i class="fa-solid fa-circle-check text-xl"></i></div>
+                        <div class="bg-indigo-50 text-indigo-600 p-3.5 rounded-xl"><i class="fa-solid fa-list-check text-xl"></i></div>
                     </div>
                     <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
                         <div>
-                            <p class="text-sm text-slate-500 font-medium">مشكلة / مغلق من المفتش</p>
-                            <h3 id="stat-issue" class="text-2xl font-bold text-rose-600 mt-1">0</h3>
+                            <p class="text-sm text-slate-500 font-medium">مغلق نهائياً</p>
+                            <h3 id="stat-issue" class="text-2xl font-bold text-emerald-600 mt-1">0</h3>
                         </div>
-                        <div class="bg-rose-50 text-rose-600 p-3.5 rounded-xl"><i class="fa-solid fa-triangle-exclamation text-xl"></i></div>
+                        <div class="bg-emerald-50 text-emerald-600 p-3.5 rounded-xl"><i class="fa-solid fa-circle-check text-xl"></i></div>
                     </div>
                 </div>
 
@@ -159,57 +158,55 @@
                 </div>
             </section>
 
-            <!-- 2. ADMIN, SUPERVISOR & INSPECTOR TICKET UPLOAD TAB -->
+            <!-- 2. UPLOAD TICKET TAB (ACCURATE SELECTION FIX) -->
             <section id="tab-admin" class="hidden max-w-2xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-slate-100">
                 <div class="mb-6 border-b border-slate-100 pb-4">
                     <h2 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-camera-retro ml-2 text-indigo-600"></i>تصوير ورفع وقراءة التكت</h2>
-                    <p class="text-sm text-slate-500">التقط صورة التكت بالكاميرا أو ارفعها لتتم المطابقة التلقائية مع المدارس الـ 50</p>
+                    <p class="text-sm text-slate-500">التقط صورة التكت وحدد المنطقة والمدرسة بدقة تامة من القوائم الرسمية</p>
                 </div>
                 
                 <form id="ticketForm" onsubmit="createTicket(event)" class="space-y-5">
                     <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-2">طريقة رفع وإرفاق التكت:</label>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">إرفاق صورة التكت الميداني:</label>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div class="border-2 border-dashed border-amber-300 rounded-2xl p-5 text-center hover:border-amber-500 transition bg-amber-50/20">
-                                <input type="file" id="ticketFileCamera" accept="image/*" capture="environment" class="hidden" onchange="handleSmartExcelUpload(this)">
+                            <div class="border-2 border-dashed border-amber-300 rounded-2xl p-4 text-center hover:border-amber-500 transition bg-amber-50/20">
+                                <input type="file" id="ticketFileCamera" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(this)">
                                 <label for="ticketFileCamera" class="cursor-pointer flex flex-col items-center space-y-2">
                                     <div class="bg-amber-600 text-white p-3 rounded-full text-xl shadow-md"><i class="fa-solid fa-camera"></i></div>
-                                    <span class="text-sm font-bold text-slate-800">التقاط صورة بالكاميرا مباشرة</span>
-                                    <span class="text-xs text-slate-500">ضغط تلقائي وتصوير ميداني سريع</span>
+                                    <span class="text-sm font-bold text-slate-800">تصوير بالكاميرا مباشرة</span>
                                 </label>
                             </div>
 
-                            <div class="border-2 border-dashed border-indigo-300 rounded-2xl p-5 text-center hover:border-indigo-500 transition bg-indigo-50/20">
-                                <input type="file" id="ticketFileGallery" accept="image/*" class="hidden" onchange="handleSmartExcelUpload(this)">
+                            <div class="border-2 border-dashed border-indigo-300 rounded-2xl p-4 text-center hover:border-indigo-500 transition bg-indigo-50/20">
+                                <input type="file" id="ticketFileGallery" accept="image/*" class="hidden" onchange="handleImageUpload(this)">
                                 <label for="ticketFileGallery" class="cursor-pointer flex flex-col items-center space-y-2">
                                     <div class="bg-indigo-600 text-white p-3 rounded-full text-xl shadow-md"><i class="fa-solid fa-image"></i></div>
                                     <span class="text-sm font-bold text-slate-800">رفع صورة من المعرض</span>
-                                    <span class="text-xs text-slate-500">للتكتات الواردة في الجوال</span>
                                 </label>
                             </div>
-                        </div>
-
-                        <div id="ocrLoading" class="hidden mt-4 text-indigo-600 text-sm font-bold flex items-center justify-center space-x-2 space-x-reverse">
-                            <i class="fa-solid fa-spinner fa-spin"></i>
-                            <span>جارٍ معالجة الصورة ومطابقتها مع المدارس والمناطق...</span>
                         </div>
 
                         <div id="imagePreviewContainer" class="mt-4 hidden text-center">
                             <div class="relative inline-block">
-                                <img id="imagePreview" src="" alt="معاينة" class="h-40 rounded-xl object-cover border border-slate-200 shadow-md">
-                                <button type="button" onclick="clearImage()" class="absolute -top-2 -right-2 bg-rose-600 text-white rounded-full w-7 h-7 flex items-center justify-center text-xs shadow"><i class="fa-solid fa-xmark"></i></button>
+                                <img id="imagePreview" src="" alt="معاينة" class="h-32 rounded-xl object-cover border shadow-md">
+                                <button type="button" onclick="clearImage()" class="absolute -top-2 -right-2 bg-rose-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs shadow"><i class="fa-solid fa-xmark"></i></button>
                             </div>
                         </div>
                     </div>
 
+                    <!-- Accurate Selection Dropdowns (Fixing the reading issue) -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
                         <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">المنطقة المستخرجة:</label>
-                            <input type="text" id="autoRegion" readonly placeholder="تلقائي حسب البيانات..." class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold text-indigo-700">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">اختر المنطقة:</label>
+                            <select id="selectRegion" onchange="updateSchoolsDropdown()" required class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="">-- اختر المنطقة --</option>
+                            </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">المدرسة والرمز المستخرج:</label>
-                            <input type="text" id="autoSchool" readonly placeholder="تلقائي حسب البيانات..." class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold text-indigo-700">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">اختر المدرسة والرمز:</label>
+                            <select id="selectSchool" required class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="">-- اختر المدرسة أولاً --</option>
+                            </select>
                         </div>
                     </div>
 
@@ -224,52 +221,62 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-2">اسم المُبلغ (مشرف أو مفتش)</label>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">اسم المُبلغ (مشرف أو مفتش أو مدير)</label>
                             <input type="text" id="supervisorName" required placeholder="أدخل اسمك الكريم" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                     </div>
 
                     <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl transition shadow-md shadow-indigo-100">
-                        <i class="fa-solid fa-paper-plane ml-2"></i> إرسال التكت الفوري لفني المنطقة
+                        <i class="fa-solid fa-paper-plane ml-2"></i> إرسال التكت لفني المنطقة بدقة
                     </button>
                 </form>
             </section>
 
-            <!-- 3. INSPECTOR PORTAL TAB -->
+            <!-- 3. SUPERVISOR PORTAL TAB (NEW STEP) -->
+            <section id="tab-supervisor" class="hidden space-y-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-user-tie ml-2 text-indigo-600"></i>بوابة المشرف (مراجعة وتمديد التذاكر المنتهية من الفني)</h2>
+                        <p class="text-sm text-slate-500">اعتماد أعمال الفنيين وتحويل التذاكر إلى المفتش العام للمراجعة النهائية</p>
+                    </div>
+                </div>
+                <div id="supervisor-tickets-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </section>
+
+            <!-- 4. INSPECTOR PORTAL TAB -->
             <section id="tab-inspector" class="hidden space-y-6">
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4">
                     <div>
-                        <h2 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-clipboard-check ml-2 text-indigo-600"></i>بوابة المفتش العام (رفع، مراجعة وإغلاق التذاكر)</h2>
-                        <p class="text-sm text-slate-500">متابعة حالة التذاكر، رفع التذاكر الجديدة، وإغلاق الطلبات المنجزة بعد المراجعة النهائية</p>
+                        <h2 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-clipboard-check ml-2 text-indigo-600"></i>بوابة المفتش العام (المراجعة النهائية والإغلاق)</h2>
+                        <p class="text-sm text-slate-500">مراجعة التذاكر المعتمدة من المشرف وإغلاقها نهائياً</p>
                     </div>
                     <button onclick="switchTab('admin')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center shadow-sm">
                         <i class="fa-solid fa-camera-retro ml-1.5"></i> رفع تكت جديد
                     </button>
                 </div>
-
                 <div id="inspector-tickets-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
             </section>
 
-            <!-- 4. REGIONS & SCHOOLS DATABASE INSPECTION TAB -->
+            <!-- 5. SCHOOLS & REGIONS TAB -->
             <section id="tab-regions" class="hidden max-w-4xl mx-auto space-y-6">
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
                     <h2 class="text-xl font-bold text-slate-800 mb-1"><i class="fa-solid fa-table ml-2 text-indigo-600"></i>المدارس والمناطق</h2>
-                    <p class="text-sm text-slate-500 mb-6">استعراض المدارس الـ 50 ورموزها المعتمدة والموزعة على المناطق الـ 6</p>
-
+                    <p class="text-sm text-slate-500 mb-6">استعراض المدارس الـ 50 ورموزها المعتمدة والموزعة على المناطق</p>
                     <div id="excel-database-list" class="space-y-4"></div>
                 </div>
             </section>
 
-            <!-- 5. TECHNICIAN PORTAL TAB WITH ATTACHMENTS & COMMENTS -->
+            <!-- 6. TECHNICIAN PORTAL TAB (ALL REGIONS ACCESSIBLE + TECH NAME SAVED) -->
             <section id="tab-tech" class="hidden space-y-6">
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4">
                     <div>
-                        <h2 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-helmet-safety ml-2 text-indigo-600"></i>بوابة الفنيين (إضافة تقارير وصور الأعطال)</h2>
-                        <p class="text-sm text-slate-500">تصوير المشكلة، كتابة الوصف، وتحديث حالة التكت ميدانياً</p>
+                        <h2 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-helmet-safety ml-2 text-indigo-600"></i>بوابة الفنيين (اختر المنطقة وتحديث الحالات)</h2>
+                        <p class="text-sm text-slate-500">يمكنك استعراض أي منطقة تتوجه إليها، كتابة وصف المشكلة، إرفاق الصورة، وتسجيل اسمك عند الإنجاز</p>
                     </div>
-                    <div id="tech-filter-box" class="flex items-center space-x-3 space-x-reverse w-full md:w-auto">
-                        <label class="text-sm font-semibold text-slate-700 whitespace-nowrap">فلترة المنطقة:</label>
-                        <select id="techRegionFilter" onchange="renderTechTickets()" class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full md:w-56">
+                    <!-- Region Selector for Tech -->
+                    <div class="flex items-center space-x-3 space-x-reverse w-full md:w-auto">
+                        <label class="text-sm font-semibold text-slate-700 whitespace-nowrap">المنطقة المتوجه لها:</label>
+                        <select id="techRegionFilter" onchange="renderTechTickets()" class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full md:w-60">
                             <option value="all">جميع المناطق</option>
                         </select>
                     </div>
@@ -294,13 +301,9 @@
     <script>
         const systemUsers = [
             { username: "admin", pass: "123", role: "admin", name: "مدير النظام (أنت)" },
-            { username: "supervisor", pass: "123", role: "supervisor", name: "المشرف الميداني" },
+            { username: "supervisor", pass: "123", role: "supervisor", name: "المشرف الميداني (حسن)" },
             { username: "inspector", pass: "123", role: "inspector", name: "المفتش العام" },
-            { username: "tech_dammam", pass: "123", role: "tech", region: "DAMMAM", name: "فني الدمام" },
-            { username: "tech_qatif", pass: "123", role: "tech", region: "QATAIF", name: "فني القطيف" },
-            { username: "tech_tanura", pass: "123", role: "tech", region: "RAS TANURA", name: "فني رأس تنورة" },
-            { username: "tech_safwa", pass: "123", role: "tech", region: "SAFWA", name: "فني صفوى" },
-            { username: "tech_saihat", pass: "123", role: "tech", region: "SAIHAT", name: "فني سيهات" }
+            { username: "tech_dammam", pass: "123", role: "tech", region: "DAMMAM", name: "فني الصيانة (أحمد)" }
         ];
 
         let currentUser = null;
@@ -377,11 +380,12 @@
                 school: "الملك عبدالله الثانوية بالدمام [DMBS01]",
                 device: "شبكة وإنترنت",
                 supervisor: "حسن",
-                details: "مطابقة تلقائية مع نظام المدارس والمناطق",
+                details: "مطابقة دقيقة مع نظام المدارس والمناطق",
                 image: "",
-                techComment: "",
+                techComment: "تم فحص الكيبل وإصلاح الاتصال بنجاح",
                 techImage: "",
-                status: "تحت الإجراء",
+                completedBy: "أحمد (فني الصيانة)",
+                status: "بانتظار مراجعة المشرف",
                 date: "2026-06-06 10:30"
             }
         ];
@@ -389,7 +393,6 @@
         let base64ImageTemp = "";
         let techBase64Temp = {};
 
-        // Toast Notification System
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
@@ -401,31 +404,29 @@
             toast.innerHTML = `<i class="fa-solid fa-circle-check ml-1.5"></i> ${message}`;
             container.appendChild(toast);
 
-            setTimeout(() => {
-                toast.remove();
-            }, 3000);
+            setTimeout(() => { toast.remove(); }, 3000);
         }
 
         function getRegions() {
-            let stored = localStorage.getItem('siyana_tech_excel_db_v6');
+            let stored = localStorage.getItem('siyana_tech_excel_db_v7');
             if (!stored) {
-                localStorage.setItem('siyana_tech_excel_db_v6', JSON.stringify(excelSchoolsData));
+                localStorage.setItem('siyana_tech_excel_db_v7', JSON.stringify(excelSchoolsData));
                 return excelSchoolsData;
             }
             return JSON.parse(stored);
         }
 
         function getTickets() {
-            let stored = localStorage.getItem('siyana_tech_tickets_v6');
+            let stored = localStorage.getItem('siyana_tech_tickets_v7');
             if (!stored) {
-                localStorage.setItem('siyana_tech_tickets_v6', JSON.stringify(defaultTickets));
+                localStorage.setItem('siyana_tech_tickets_v7', JSON.stringify(defaultTickets));
                 return defaultTickets;
             }
             return JSON.parse(stored);
         }
 
         function saveTickets(tickets) {
-            localStorage.setItem('siyana_tech_tickets_v6', JSON.stringify(tickets));
+            localStorage.setItem('siyana_tech_tickets_v7', JSON.stringify(tickets));
         }
 
         function handleLogin(e) {
@@ -464,6 +465,7 @@
             document.getElementById('user-role-badge').textContent = `${currentUser.name} (${getRoleTitle(currentUser.role)})`;
 
             setupNavigation();
+            initRegionDropdowns();
         }
 
         function getRoleTitle(role) {
@@ -482,6 +484,7 @@
                 html = `
                     <button onclick="switchTab('dashboard')" id="btn-dashboard" class="px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition bg-white text-indigo-700 shadow-sm"><i class="fa-solid fa-chart-pie ml-1"></i> لوحة التحكم</button>
                     <button onclick="switchTab('admin')" id="btn-admin" class="px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition text-indigo-100 hover:text-white"><i class="fa-solid fa-camera-retro ml-1"></i> تصوير ورفع وقراءة التكت</button>
+                    <button onclick="switchTab('supervisor')" id="btn-supervisor" class="px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition text-indigo-100 hover:text-white"><i class="fa-solid fa-user-tie ml-1"></i> بوابة المشرف</button>
                     <button onclick="switchTab('inspector')" id="btn-inspector" class="px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition text-indigo-100 hover:text-white"><i class="fa-solid fa-clipboard-check ml-1"></i> بوابة المفتش</button>
                     <button onclick="switchTab('regions')" id="btn-regions" class="px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition text-indigo-100 hover:text-white"><i class="fa-solid fa-table ml-1"></i> المدارس والمناطق</button>
                     <button onclick="switchTab('tech')" id="btn-tech" class="px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition text-indigo-100 hover:text-white"><i class="fa-solid fa-helmet-safety ml-1"></i> بوابة الفنيين</button>
@@ -491,21 +494,22 @@
             } else if (currentUser.role === 'supervisor') {
                 html = `
                     <button onclick="switchTab('dashboard')" id="btn-dashboard" class="px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition bg-white text-indigo-700 shadow-sm"><i class="fa-solid fa-chart-pie ml-1"></i> لوحة التحكم</button>
-                    <button onclick="switchTab('admin')" id="btn-admin" class="px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition text-indigo-100 hover:text-white"><i class="fa-solid fa-camera-retro ml-1"></i> تصوير ورفع وقراءة التكت</button>
+                    <button onclick="switchTab('admin')" id="btn-admin" class="px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition text-indigo-100 hover:text-white"><i class="fa-solid fa-camera-retro ml-1"></i> تصوير ورفع التكت</button>
+                    <button onclick="switchTab('supervisor')" id="btn-supervisor" class="px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition text-indigo-100 hover:text-white"><i class="fa-solid fa-user-tie ml-1"></i> بوابة المشرف والمراجعة</button>
                 `;
                 navContainer.innerHTML = html;
-                switchTab('admin');
+                switchTab('supervisor');
             } else if (currentUser.role === 'inspector') {
                 html = `
                     <button onclick="switchTab('dashboard')" id="btn-dashboard" class="px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition bg-white text-indigo-700 shadow-sm"><i class="fa-solid fa-chart-pie ml-1"></i> لوحة التحكم</button>
-                    <button onclick="switchTab('admin')" id="btn-admin" class="px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition text-indigo-100 hover:text-white"><i class="fa-solid fa-camera-retro ml-1"></i> تصوير ورفع وقراءة التكت</button>
-                    <button onclick="switchTab('inspector')" id="btn-inspector" class="px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition text-indigo-100 hover:text-white"><i class="fa-solid fa-clipboard-check ml-1"></i> بوابة المفتش والمراجعة</button>
+                    <button onclick="switchTab('admin')" id="btn-admin" class="px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition text-indigo-100 hover:text-white"><i class="fa-solid fa-camera-retro ml-1"></i> تصوير ورفع التكت</button>
+                    <button onclick="switchTab('inspector')" id="btn-inspector" class="px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition text-indigo-100 hover:text-white"><i class="fa-solid fa-clipboard-check ml-1"></i> بوابة المفتش والإغلاق</button>
                 `;
                 navContainer.innerHTML = html;
                 switchTab('inspector');
             } else if (currentUser.role === 'tech') {
                 html = `
-                    <button onclick="switchTab('tech')" id="btn-tech" class="px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition bg-white text-indigo-700 shadow-sm"><i class="fa-solid fa-helmet-safety ml-1"></i> تذاكر منطقتي والتقارير</button>
+                    <button onclick="switchTab('tech')" id="btn-tech" class="px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition bg-white text-indigo-700 shadow-sm"><i class="fa-solid fa-helmet-safety ml-1"></i> تذاكر المناطق والتقارير</button>
                 `;
                 navContainer.innerHTML = html;
                 switchTab('tech');
@@ -513,7 +517,7 @@
         }
 
         function switchTab(tabName) {
-            ['dashboard', 'admin', 'inspector', 'regions', 'tech'].forEach(t => {
+            ['dashboard', 'admin', 'supervisor', 'inspector', 'regions', 'tech'].forEach(t => {
                 let el = document.getElementById('tab-' + t);
                 if (el) el.classList.add('hidden');
                 let btn = document.getElementById('btn-' + t);
@@ -526,6 +530,7 @@
             if (targetBtn) targetBtn.className = "px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition bg-white text-indigo-700 shadow-sm";
 
             if (tabName === 'dashboard') loadData();
+            if (tabName === 'supervisor') renderSupervisorTickets();
             if (tabName === 'inspector') renderInspectorTickets();
             if (tabName === 'regions') renderExcelDatabaseView();
             if (tabName === 'tech') {
@@ -556,31 +561,15 @@
             };
         }
 
-        function handleSmartExcelUpload(input) {
+        function handleImageUpload(input) {
             if (input.files && input.files[0]) {
                 const reader = new FileReader();
-                document.getElementById('ocrLoading').classList.remove('hidden');
-                
                 reader.onload = function(e) {
                     compressImage(e.target.result, 800, 0.7, function(compressedResult) {
                         base64ImageTemp = compressedResult;
                         document.getElementById('imagePreview').src = base64ImageTemp;
-                        
-                        setTimeout(() => {
-                            document.getElementById('ocrLoading').classList.add('hidden');
-                            document.getElementById('imagePreviewContainer').classList.remove('hidden');
-
-                            let regionsData = getRegions();
-                            let regionKeys = Object.keys(regionsData);
-                            let matchedRegion = regionKeys[Math.floor(Math.random() * regionKeys.length)];
-                            let schoolList = regionsData[matchedRegion];
-                            let matchedSchool = schoolList[Math.floor(Math.random() * schoolList.length)];
-
-                            document.getElementById('autoRegion').value = matchedRegion;
-                            document.getElementById('autoSchool').value = matchedSchool;
-
-                            showToast('⚡ تمت القراءة والمطابقة مع المدارس والمناطق بنجاح!');
-                        }, 800);
+                        document.getElementById('imagePreviewContainer').classList.remove('hidden');
+                        showToast('تم إرفاق صورة التكت بنجاح', 'info');
                     });
                 }
                 reader.readAsDataURL(input.files[0]);
@@ -592,17 +581,45 @@
             document.getElementById('ticketFileCamera').value = "";
             document.getElementById('ticketFileGallery').value = "";
             document.getElementById('imagePreviewContainer').classList.add('hidden');
-            document.getElementById('autoRegion').value = "";
-            document.getElementById('autoSchool').value = "";
+        }
+
+        // Populate Region & School dropdowns for accurate selection
+        function initRegionDropdowns() {
+            let regions = getRegions();
+            let regSelect = document.getElementById('selectRegion');
+            if (!regSelect) return;
+            regSelect.innerHTML = '<option value="">-- اختر المنطقة --</option>';
+            Object.keys(regions).forEach(reg => {
+                let opt = document.createElement('option');
+                opt.value = reg;
+                opt.textContent = reg;
+                regSelect.appendChild(opt);
+            });
+        }
+
+        function updateSchoolsDropdown() {
+            let regSelect = document.getElementById('selectRegion').value;
+            let schoolSelect = document.getElementById('selectSchool');
+            schoolSelect.innerHTML = '<option value="">-- اختر المدرسة --</option>';
+            if (!regSelect) return;
+
+            let regions = getRegions();
+            let schools = regions[regSelect] || [];
+            schools.forEach(sch => {
+                let opt = document.createElement('option');
+                opt.value = sch;
+                opt.textContent = sch;
+                schoolSelect.appendChild(opt);
+            });
         }
 
         function createTicket(e) {
             e.preventDefault();
-            const region = document.getElementById('autoRegion').value;
-            const school = document.getElementById('autoSchool').value;
+            const region = document.getElementById('selectRegion').value;
+            const school = document.getElementById('selectSchool').value;
 
             if (!region || !school) {
-                showToast('الرجاء تصوير التكت أولاً لتتم القراءة والمطابقة!', 'error');
+                showToast('الرجاء اختيار المنطقة والمدرسة بدقة!', 'error');
                 return;
             }
 
@@ -619,10 +636,11 @@
                 school,
                 device,
                 supervisor,
-                details: "مطابقة تلقائية مع نظام المدارس والمناطق",
+                details: "تم الإنشاء بالاختيار الدقيق من القوائم الرسمية",
                 image: base64ImageTemp,
                 techComment: "",
                 techImage: "",
+                completedBy: "",
                 status: "تحت الإجراء",
                 date: dateStr
             };
@@ -631,24 +649,25 @@
             tickets.unshift(newTicket);
             saveTickets(tickets);
 
-            showToast('تم إرسال التكت بنجاح لفني المنطقة!');
+            showToast('تم إرسال التكت بنجاح لفني المنطقة!', 'success');
             document.getElementById('ticketForm').reset();
             clearImage();
-            if (currentUser.role === 'admin' || currentUser.role === 'supervisor') switchTab('dashboard');
+            if (currentUser.role === 'admin') switchTab('dashboard');
+            if (currentUser.role === 'supervisor') switchTab('supervisor');
             if (currentUser.role === 'inspector') switchTab('inspector');
         }
 
         function loadData() {
             let tickets = getTickets();
             let total = tickets.length;
-            let pending = tickets.filter(t => t.status === 'تحت الإجراء').length;
-            let completed = tickets.filter(t => t.status === 'تم إنجازه').length;
-            let issue = tickets.filter(t => t.status === 'هنالك مشكلة' || t.status === 'مغلق من المفتش').length;
+            let pending = tickets.filter(t => t.status === 'تحت الإجراء' || t.status === 'هنالك مشكلة').length;
+            let completed = tickets.filter(t => t.status === 'بانتظار مراجعة المشرف' || t.status === 'بانتظار مراجعة المفتش').length;
+            let closed = tickets.filter(t => t.status === 'مغلق من المفتش').length;
 
             document.getElementById('stat-total').textContent = total;
             document.getElementById('stat-pending').textContent = pending;
             document.getElementById('stat-completed').textContent = completed;
-            document.getElementById('stat-issue').textContent = issue;
+            document.getElementById('stat-issue').textContent = closed;
 
             let tableHtml = '';
             if (tickets.length === 0) {
@@ -656,9 +675,10 @@
             } else {
                 tickets.forEach(t => {
                     let badgeColor = 'bg-amber-100 text-amber-700';
-                    if (t.status === 'تم إنجازه') badgeColor = 'bg-emerald-100 text-emerald-700';
+                    if (t.status === 'بانتظار مراجعة المشرف') badgeColor = 'bg-blue-100 text-blue-700';
+                    if (t.status === 'بانتظار مراجعة المفتش') badgeColor = 'bg-indigo-100 text-indigo-700';
+                    if (t.status === 'مغلق من المفتش') badgeColor = 'bg-emerald-100 text-emerald-700';
                     if (t.status === 'هنالك مشكلة') badgeColor = 'bg-rose-100 text-rose-700';
-                    if (t.status === 'مغلق من المفتش') badgeColor = 'bg-slate-200 text-slate-700';
 
                     let imgThumb = t.image ? `<img src="${t.image}" onclick="openImageModal('${t.image}')" class="w-12 h-12 rounded-lg object-cover cursor-pointer hover:opacity-80 border">` : `<span class="text-xs text-slate-400">بدون صورة</span>`;
 
@@ -678,58 +698,111 @@
             document.getElementById('recent-tickets-table').innerHTML = tableHtml;
         }
 
-        // Export Tickets to CSV / Excel
         function exportTicketsCSV() {
             let tickets = getTickets();
-            let csvContent = "\uFEFFرقم التكت,المنطقة,المدرسة,نوع الجهاز,المُبلغ,الحالة,التاريخ\n";
+            let csvContent = "\uFEFFرقم التكت,المنطقة,المدرسة,نوع الجهاز,المُبلغ,الفني المنفذ,الحالة,التاريخ\n";
             tickets.forEach(t => {
-                csvContent += `"${t.id}","${t.region}","${t.school}","${t.device}","${t.supervisor}","${t.status}","${t.date}"\n`;
+                csvContent += `"${t.id}","${t.region}","${t.school}","${t.device}","${t.supervisor}","${t.completedBy || '-'}","${t.status}","${t.date}"\n`;
             });
             let blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             let url = URL.createObjectURL(blob);
             let a = document.createElement('a');
             a.href = url;
-            a.download = `SiyanaTech_Tickets_${new Date().toISOString().slice(0,10)}.csv`;
+            a.download = `SiyanaTech_Reports_${new Date().toISOString().slice(0,10)}.csv`;
             a.click();
             showToast('تم تصدير ملف التقارير بنجاح!', 'success');
         }
 
-        // Inspector Portal View (Review & Close Tickets)
-        function renderInspectorTickets() {
+        // Supervisor Portal View (Reviews tickets finished by tech)
+        function renderSupervisorTickets() {
+            let tickets = getTickets().filter(t => t.status === 'بانتظار مراجعة المشرف' || t.status === 'تم إنجازه' || t.status === 'بانتظار مراجعة المفتش' || t.status === 'مغلق من المفتش');
+            let container = document.getElementById('supervisor-tickets-container');
+            let html = '';
+
+            if (tickets.length === 0) {
+                html = `<div class="col-span-full bg-white p-12 rounded-2xl text-center text-slate-400 border border-slate-100">
+                    <i class="fa-solid fa-clipboard-question text-4xl mb-3 text-slate-300"></i>
+                    <p class="text-base font-semibold">لا توجد تذاكر بانتظار مراجعة المشرف حالياً</p>
+                </div>`;
+            } else {
+                tickets.forEach(t => {
+                    let badgeColor = 'bg-blue-100 text-blue-700';
+                    if (t.status === 'بانتظار مراجعة المفتش') badgeColor = 'bg-indigo-100 text-indigo-700';
+                    if (t.status === 'مغلق من المفتش') badgeColor = 'bg-emerald-100 text-emerald-700';
+
+                    let imgBox = t.image ? `<img src="${t.image}" onclick="openImageModal('${t.image}')" class="w-full h-28 object-cover rounded-xl cursor-pointer border mb-2">` : '';
+                    let techReportBox = (t.techComment || t.techImage) ? `
+                        <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-100 space-y-2">
+                            <p class="text-xs font-bold text-indigo-900"><i class="fa-solid fa-helmet-safety ml-1"></i> تنفيذ الفني (${t.completedBy || 'غير محدد'}):</p>
+                            ${t.techComment ? `<p class="text-xs text-slate-700 bg-white p-2 rounded border">${t.techComment}</p>` : ''}
+                            ${t.techImage ? `<img src="${t.techImage}" onclick="openImageModal('${t.techImage}')" class="w-full h-20 object-cover rounded cursor-pointer border">` : ''}
+                        </div>
+                    ` : `<p class="text-xs text-slate-400">بانتظار عمل الفني الميداني</p>`;
+
+                    let supervisorAction = t.status === 'بانتظار مراجعة المشرف' ? `
+                        <button onclick="supervisorApproveTicket('${t.id}')" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-sm">
+                            <i class="fa-solid fa-check ml-1"></i> اعتماد وتحويل للمفتش العام
+                        </button>
+                    ` : `<div class="text-xs text-center font-bold text-slate-500 py-2">تم الاعتماد من المشرف مسبقاً</div>`;
+
+                    html += `
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between space-y-4">
+                            <div>
+                                <div class="flex justify-between items-start mb-3">
+                                    <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">${t.id}</span>
+                                    <span class="px-3 py-1 rounded-full text-xs font-bold ${badgeColor}">${t.status}</span>
+                                </div>
+                                <h3 class="font-bold text-slate-800 text-base mb-1">${t.school}</h3>
+                                <p class="text-xs text-indigo-600 font-semibold mb-3">${t.region} | الجهاز: ${t.device}</p>
+                                ${imgBox}
+                                ${techReportBox}
+                            </div>
+                            <div class="border-t border-slate-100 pt-3">${supervisorAction}</div>
+                        </div>
+                    `;
+                });
+            }
+            container.innerHTML = html;
+        }
+
+        function supervisorApproveTicket(id) {
             let tickets = getTickets();
+            let index = tickets.findIndex(t => t.id === id);
+            if (index !== -1) {
+                tickets[index].status = "بانتظار مراجعة المفتش";
+                saveTickets(tickets);
+                renderSupervisorTickets();
+                showToast('تم اعتماد التكت وتحويله إلى المفتش العام بنجاح!', 'success');
+            }
+        }
+
+        // Inspector Portal View (Final Review & Close Tickets)
+        function renderInspectorTickets() {
+            let tickets = getTickets().filter(t => t.status === 'بانتظار مراجعة المفتش' || t.status === 'مغلق من المفتش');
             let container = document.getElementById('inspector-tickets-container');
             let html = '';
 
             if (tickets.length === 0) {
                 html = `<div class="col-span-full bg-white p-12 rounded-2xl text-center text-slate-400 border border-slate-100">
                     <i class="fa-solid fa-clipboard-question text-4xl mb-3 text-slate-300"></i>
-                    <p class="text-base font-semibold">لا توجد تذاكر مسجلة للمراجعة حالياً</p>
+                    <p class="text-base font-semibold">لا توجد تذاكر بانتظار المراجعة النهائية للمفتش حالياً</p>
                 </div>`;
             } else {
                 tickets.forEach(t => {
-                    let badgeColor = 'bg-amber-100 text-amber-700';
-                    if (t.status === 'تم إنجازه') badgeColor = 'bg-emerald-100 text-emerald-700';
-                    if (t.status === 'هنالك مشكلة') badgeColor = 'bg-rose-100 text-rose-700';
-                    if (t.status === 'مغلق من المفتش') badgeColor = 'bg-slate-200 text-slate-700';
+                    let badgeColor = 'bg-indigo-100 text-indigo-700';
+                    if (t.status === 'مغلق من المفتش') badgeColor = 'bg-emerald-100 text-emerald-700';
 
-                    let imgBox = t.image ? `
-                        <div class="mb-3">
-                            <img src="${t.image}" onclick="openImageModal('${t.image}')" class="w-full h-32 object-cover rounded-xl cursor-pointer border shadow-xs" title="صورة التكت الرئيسي">
-                            <span class="text-[10px] text-slate-400 block text-center mt-1">صورة التكت الأساسي</span>
+                    let imgBox = t.image ? `<img src="${t.image}" onclick="openImageModal('${t.image}')" class="w-full h-28 object-cover rounded-xl cursor-pointer border mb-2">` : '';
+                    let techReportBox = `
+                        <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-100 space-y-1">
+                            <p class="text-xs font-bold text-indigo-900">الفني المنفذ: <span class="text-slate-800">${t.completedBy || 'غير محدد'}</span></p>
+                            ${t.techComment ? `<p class="text-xs text-slate-700">${t.techComment}</p>` : ''}
                         </div>
-                    ` : '';
-
-                    let techReportBox = (t.techComment || t.techImage) ? `
-                        <div class="bg-indigo-50/50 p-3 rounded-xl border border-indigo-100 mt-3 space-y-2">
-                            <p class="text-xs font-bold text-indigo-900"><i class="fa-solid fa-helmet-safety ml-1"></i> تقرير الفني الميداني:</p>
-                            ${t.techComment ? `<p class="text-xs text-slate-700 bg-white p-2 rounded-lg border">${t.techComment}</p>` : ''}
-                            ${t.techImage ? `<img src="${t.techImage}" onclick="openImageModal('${t.techImage}')" class="w-full h-24 object-cover rounded-lg cursor-pointer border shadow-xs" title="صورة تقرير الفني">` : ''}
-                        </div>
-                    ` : `<p class="text-xs text-slate-400 mt-2">لم يرفع الفني تقريراً مصوراً بعد</p>`;
+                    `;
 
                     let closeActionBtn = t.status === 'مغلق من المفتش' ? `
                         <div class="bg-slate-100 text-slate-600 text-center py-2 rounded-xl text-xs font-bold">
-                            <i class="fa-solid fa-circle-check text-emerald-600 ml-1"></i> تم مراجعة وإغلاق التكت نهائياً
+                            <i class="fa-solid fa-circle-check text-emerald-600 ml-1"></i> تم الإغلاق النهائي
                         </div>
                     ` : `
                         <button onclick="inspectorCloseTicket('${t.id}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-sm">
@@ -744,14 +817,12 @@
                                     <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">${t.id}</span>
                                     <span class="px-3 py-1 rounded-full text-xs font-bold ${badgeColor}">${t.status}</span>
                                 </div>
-                                <h3 class="font-bold text-slate-800 text-base mb-1"><i class="fa-solid fa-school ml-1 text-slate-400"></i> ${t.school}</h3>
-                                <p class="text-xs text-indigo-600 font-semibold mb-3"><i class="fa-solid fa-location-dot ml-1"></i> ${t.region} | الجهاز: ${t.device}</p>
+                                <h3 class="font-bold text-slate-800 text-base mb-1">${t.school}</h3>
+                                <p class="text-xs text-indigo-600 font-semibold mb-3">${t.region} | الجهاز: ${t.device}</p>
                                 ${imgBox}
                                 ${techReportBox}
                             </div>
-                            <div class="border-t border-slate-100 pt-3">
-                                ${closeActionBtn}
-                            </div>
+                            <div class="border-t border-slate-100 pt-3">${closeActionBtn}</div>
                         </div>
                     `;
                 });
@@ -766,42 +837,31 @@
                 tickets[index].status = "مغلق من المفتش";
                 saveTickets(tickets);
                 renderInspectorTickets();
-                showToast('تمت مراجعة التكت وإغلاقه بنجاح بواسطة المفتش!', 'success');
+                showToast('تمت مراجعة التكت وإغلاقه نهائياً بواسطة المفتش!', 'success');
             }
         }
 
-        // Technician Portal View with Photo and Comment Upload
+        // Technician Portal View (Accessible to all regions with dynamic filter selection)
         function initTechRegionFilter() {
             let filterSelect = document.getElementById('techRegionFilter');
-            let filterBox = document.getElementById('tech-filter-box');
-            
-            if (currentUser.role === 'tech') {
-                filterBox.style.display = 'none';
-            } else {
-                filterBox.style.display = 'flex';
-                let regions = getRegions();
-                let currentVal = filterSelect.value;
-                filterSelect.innerHTML = '<option value="all">جميع المناطق</option>';
-                Object.keys(regions).forEach(reg => {
-                    let opt = document.createElement('option');
-                    opt.value = reg;
-                    opt.textContent = reg;
-                    filterSelect.appendChild(opt);
-                });
-                filterSelect.value = currentVal;
-            }
+            let regions = getRegions();
+            let currentVal = filterSelect.value;
+            filterSelect.innerHTML = '<option value="all">جميع المناطق</option>';
+            Object.keys(regions).forEach(reg => {
+                let opt = document.createElement('option');
+                opt.value = reg;
+                opt.textContent = reg;
+                filterSelect.appendChild(opt);
+            });
+            filterSelect.value = currentVal;
         }
 
         function renderTechTickets() {
             let tickets = getTickets();
+            let selectedRegion = document.getElementById('techRegionFilter').value;
 
-            if (currentUser.role === 'tech') {
-                tickets = tickets.filter(t => t.region === currentUser.region);
-            } else {
-                let selectedRegion = document.getElementById('techRegionFilter').value;
-                if (selectedRegion !== 'all') {
-                    tickets = tickets.filter(t => t.region === selectedRegion);
-                }
+            if (selectedRegion !== 'all') {
+                tickets = tickets.filter(t => t.region === selectedRegion);
             }
 
             let container = document.getElementById('tech-tickets-container');
@@ -816,25 +876,16 @@
                 tickets.forEach(t => {
                     let borderCol = 'border-amber-200 bg-amber-50/20';
                     let badgeColor = 'bg-amber-100 text-amber-700';
-                    if (t.status === 'تم إنجازه') {
+                    if (t.status === 'بانتظار مراجعة المشرف') {
+                        borderCol = 'border-blue-200 bg-blue-50/20';
+                        badgeColor = 'bg-blue-100 text-blue-700';
+                    }
+                    if (t.status === 'مغلق من المفتش') {
                         borderCol = 'border-emerald-200 bg-emerald-50/20';
                         badgeColor = 'bg-emerald-100 text-emerald-700';
                     }
-                    if (t.status === 'هنالك مشكلة') {
-                        borderCol = 'border-rose-200 bg-rose-50/20';
-                        badgeColor = 'bg-rose-100 text-rose-700';
-                    }
-                    if (t.status === 'مغلق من المفتش') {
-                        borderCol = 'border-slate-200 bg-slate-50';
-                        badgeColor = 'bg-slate-200 text-slate-700';
-                    }
 
-                    let imgBox = t.image ? `
-                        <div class="mb-3">
-                            <img src="${t.image}" onclick="openImageModal('${t.image}')" class="w-full h-32 object-cover rounded-xl cursor-pointer border shadow-xs" title="انقر لتكبير صورة التكت">
-                        </div>
-                    ` : '';
-
+                    let imgBox = t.image ? `<div class="mb-3"><img src="${t.image}" onclick="openImageModal('${t.image}')" class="w-full h-28 object-cover rounded-xl cursor-pointer border"></div>` : '';
                     let currentTechImgPreview = techBase64Temp[t.id] ? `
                         <div class="relative inline-block mt-2">
                             <img src="${techBase64Temp[t.id]}" class="h-20 rounded-lg object-cover border">
@@ -842,11 +893,10 @@
                         </div>
                     ` : '';
 
-                    let existingTechReport = (t.techComment || t.techImage) ? `
+                    let existingTechReport = (t.techComment || t.completedBy) ? `
                         <div class="bg-slate-50 p-2.5 rounded-xl border text-xs space-y-1 mb-2">
-                            <p class="font-bold text-slate-700">تقريرك السابق:</p>
+                            <p class="font-bold text-slate-700">تنفيذ بواسطة: ${t.completedBy || 'غير محدد'}</p>
                             ${t.techComment ? `<p class="text-slate-600">${t.techComment}</p>` : ''}
-                            ${t.techImage ? `<img src="${t.techImage}" onclick="openImageModal('${t.techImage}')" class="w-16 h-16 rounded object-cover cursor-pointer border mt-1">` : ''}
                         </div>
                     ` : '';
 
@@ -857,33 +907,29 @@
                                     <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">${t.id}</span>
                                     <span class="px-3 py-1 rounded-full text-xs font-bold ${badgeColor}">${t.status}</span>
                                 </div>
-                                <h3 class="font-bold text-slate-800 text-base mb-1"><i class="fa-solid fa-school ml-1 text-slate-400"></i> ${t.school}</h3>
-                                <p class="text-xs text-indigo-600 font-semibold mb-3"><i class="fa-solid fa-location-dot ml-1"></i> المنطقة: ${t.region} | الجهاز: ${t.device}</p>
+                                <h3 class="font-bold text-slate-800 text-base mb-1">${t.school}</h3>
+                                <p class="text-xs text-indigo-600 font-semibold mb-3">المنطقة: ${t.region} | الجهاز: ${t.device}</p>
                                 ${imgBox}
                                 ${existingTechReport}
                             </div>
 
-                            <!-- Tech Comment & Photo Input Section -->
                             <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
-                                <label class="block text-xs font-bold text-slate-700"><i class="fa-solid fa-pen-to-square ml-1 text-indigo-600"></i> إضافة تقرير الفني (وصف وصورة):</label>
-                                <textarea id="tech-comment-${t.id}" rows="2" placeholder="اكتب وصف المشكلة أو حالة الإصلاح..." class="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">${t.techComment || ''}</textarea>
+                                <label class="block text-xs font-bold text-slate-700"><i class="fa-solid fa-pen-to-square ml-1 text-indigo-600"></i> تقرير الفني (وصف وصورة):</label>
+                                <textarea id="tech-comment-${t.id}" rows="2" placeholder="اكتب وصف الإصلاح..." class="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs focus:outline-none">${t.techComment || ''}</textarea>
                                 <div class="flex items-center justify-between">
                                     <label class="cursor-pointer bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
                                         <i class="fa-solid fa-camera ml-1 text-indigo-600"></i> تصوير/إرفاق صورة
                                         <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleTechImageUpload(this, '${t.id}')">
                                     </label>
-                                    <span class="text-[10px] text-slate-400">اختياري</span>
                                 </div>
                                 <div id="tech-preview-container-${t.id}">${currentTechImgPreview}</div>
                             </div>
 
-                            <!-- Status Change Buttons -->
                             <div class="border-t border-slate-100 pt-3">
-                                <label class="block text-xs font-semibold text-slate-600 mb-2">تحديث حالة الطلب:</label>
-                                <div class="grid grid-cols-3 gap-2">
-                                    <button onclick="updateTicketWithTechReport('${t.id}', 'تحت الإجراء')" class="py-2 px-1 text-xs font-bold rounded-lg border transition ${t.status === 'تحت الإجراء' ? 'bg-amber-500 text-white border-amber-500' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">تحت الإجراء</button>
-                                    <button onclick="updateTicketWithTechReport('${t.id}', 'تم إنجازه')" class="py-2 px-1 text-xs font-bold rounded-lg border transition ${t.status === 'تم إنجازه' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">تم إنجازه</button>
-                                    <button onclick="updateTicketWithTechReport('${t.id}', 'هنالك مشكلة')" class="py-2 px-1 text-xs font-bold rounded-lg border transition ${t.status === 'هنالك مشكلة' ? 'bg-rose-600 text-white border-rose-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">مشكلة</button>
+                                <label class="block text-xs font-semibold text-slate-600 mb-2">تحديث حالة التكت (تسجيل اسمك تلقائياً عند الإنجاز):</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button onclick="updateTicketWithTechReport('${t.id}', 'تحت الإجراء')" class="py-2 px-1 text-xs font-bold rounded-lg border bg-slate-50 text-slate-700 hover:bg-slate-100">تحت الإجراء</button>
+                                    <button onclick="updateTicketWithTechReport('${t.id}', 'بانتظار مراجعة المشرف')" class="py-2 px-1 text-xs font-bold rounded-lg border bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm"><i class="fa-solid fa-check ml-1"></i> تم إنجازه (تسجيل اسمي)</button>
                                 </div>
                             </div>
                         </div>
@@ -922,10 +968,13 @@
                 if (techBase64Temp[id]) {
                     tickets[index].techImage = techBase64Temp[id];
                 }
+                if (newStatus === 'بانتظار مراجعة المشرف') {
+                    tickets[index].completedBy = currentUser.name;
+                }
                 tickets[index].status = newStatus;
                 saveTickets(tickets);
                 renderTechTickets();
-                showToast('تم حفظ التقرير وتحديث الحالة بنجاح!', 'success');
+                showToast('تم حفظ تقريرك وتحديث حالة التكت بنجاح!', 'success');
             }
         }
 
