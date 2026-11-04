@@ -313,7 +313,7 @@
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">القسم / الدور (Role)</label>
                                 <select id="newRole" required class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                    <option value="tech">فني ميداني (Technician)</option>
+                                    <option value="tech">فني ميداني (Technician - صلاحية جميع المناطق)</option>
                                     <option value="supervisor">مشرف صيانة (Supervisor)</option>
                                     <option value="inspector">مفتش عام (Inspector)</option>
                                     <option value="coordinator">منسق عمليات (Coordinator)</option>
@@ -321,8 +321,9 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">المنطقة (للفنيين فقط)</label>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">نطاق المناطق المتاح (الصلاحية)</label>
                                 <select id="newRegion" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="ALL">جميع المناطق (شاملة ومفتوحة)</option>
                                     <option value="DAMMAM">الدمام (DAMMAM)</option>
                                     <option value="QATAIF">القطيف (QATAIF)</option>
                                     <option value="RAS TANURA">رأس تنورة (RAS TANURA)</option>
@@ -334,7 +335,7 @@
                         </div>
 
                         <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-xl text-xs transition shadow-sm flex items-center gap-1">
-                            <i class="fa-solid fa-plus"></i> إنشاء وتفعيل الحساب فوراً
+                            <i class="fa-solid fa-plus"></i> إنشاء وتفعيل الحساب بصلاحية كاملة
                         </button>
                     </form>
 
@@ -346,7 +347,7 @@
                                     <th class="p-3">اسم المستخدم</th>
                                     <th class="p-3">الاسم الكامل</th>
                                     <th class="p-3">الرتبة / الدور</th>
-                                    <th class="p-3">المنطقة</th>
+                                    <th class="p-3">نطاق المناطق</th>
                                     <th class="p-3">الإجراء</th>
                                 </tr>
                             </thead>
@@ -370,12 +371,12 @@
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4">
                     <div>
                         <h2 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-helmet-safety ml-2 text-indigo-600"></i><span data-i18n="tech_tab_title">بوابة الفنيين (اختر المنطقة وتحديث الحالات)</span></h2>
-                        <p class="text-sm text-slate-500" data-i18n="tech_tab_sub">يمكنك استعراض أي منطقة تتوجه إليها، كتابة وصف المشكلة، إرفاق الصورة، وتسجيل اسمك عند الإنجاز</p>
+                        <p class="text-sm text-slate-500" data-i18n="tech_tab_sub">يمكنك استعراض جميع المناطق، التبديل بينها بحرية كاملة، كتابة وصف المشكلة، إرفاق الصورة، وتسجيل اسمك عند الإنجاز</p>
                     </div>
                     <div class="flex items-center space-x-3 space-x-reverse w-full md:w-auto">
                         <label class="text-sm font-semibold text-slate-700 whitespace-nowrap" data-i18n="label_heading_to">المنطقة المتوجه لها:</label>
                         <select id="techRegionFilter" onchange="renderTechTickets()" class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full md:w-60">
-                            <option value="all">جميع المناطق</option>
+                            <option value="all">جميع المناطق (شامل)</option>
                         </select>
                     </div>
                 </div>
@@ -453,7 +454,7 @@
                 schools_tab_title: "المدارس والمناطق",
                 schools_tab_sub: "استعراض المدارس الـ 50 ورموزها المعتمدة والموزعة على المناطق",
                 tech_tab_title: "بوابة الفنيين (اختر المنطقة وتحديث الحالات)",
-                tech_tab_sub: "يمكنك استعراض أي منطقة تتوجه إليها، كتابة وصف المشكلة، إرفاق الصورة، وتسجيل اسمك عند الإنجاز",
+                tech_tab_sub: "يمكنك استعراض جميع المناطق، التبديل بينها بحرية كاملة، كتابة وصف المشكلة، إرفاق الصورة، وتسجيل اسمك عند الإنجاز",
                 label_heading_to: "المنطقة المتوجه لها:"
             },
             en: {
@@ -499,7 +500,7 @@
                 schools_tab_title: "Schools & Regions Database",
                 schools_tab_sub: "View all 50 official schools and codes distributed across regions",
                 tech_tab_title: "Technicians Portal (Select Region & Update)",
-                tech_tab_sub: "Select any region you are heading to, attach photos, write reports, and register your name upon completion",
+                tech_tab_sub: "Access all regions freely, attach photos, write reports, and register your name upon completion",
                 label_heading_to: "Heading to Region:"
             }
         };
@@ -512,7 +513,6 @@
             document.getElementById('html-root').dir = currentLang === 'ar' ? 'rtl' : 'ltr';
             document.getElementById('html-root').lang = currentLang;
 
-            // Translate all data-i18n elements
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
                 if (translations[currentLang][key]) {
@@ -524,13 +524,13 @@
             if (currentUser && currentUser.role === 'admin') renderUsersList();
         }
 
-        // Default Users Setup
+        // Default Users Setup (Technicians have ALL regions access by default)
         const defaultUsers = [
             { username: "admin", pass: "123", role: "admin", name: "مدير النظام (Admin)" },
             { username: "supervisor", pass: "123", role: "supervisor", name: "المشرف الميداني (حسن)" },
             { username: "inspector", pass: "123", role: "inspector", name: "المفتش العام" },
             { username: "coordinator", pass: "123", role: "coordinator", name: "منسق العمليات" },
-            { username: "tech_dammam", pass: "123", role: "tech", region: "DAMMAM", name: "فني الصيانة (أحمد)" }
+            { username: "tech_dammam", pass: "123", role: "tech", region: "ALL", name: "فني الصيانة (أحمد)" }
         ];
 
         let currentUser = null;
@@ -635,38 +635,38 @@
         }
 
         function getUsers() {
-            let stored = localStorage.getItem('siyana_users_v8');
+            let stored = localStorage.getItem('siyana_users_v9');
             if (!stored) {
-                localStorage.setItem('siyana_users_v8', JSON.stringify(defaultUsers));
+                localStorage.setItem('siyana_users_v9', JSON.stringify(defaultUsers));
                 return defaultUsers;
             }
             return JSON.parse(stored);
         }
 
         function saveUsers(users) {
-            localStorage.setItem('siyana_users_v8', JSON.stringify(users));
+            localStorage.setItem('siyana_users_v9', JSON.stringify(users));
         }
 
         function getRegions() {
-            let stored = localStorage.getItem('siyana_tech_excel_db_v8');
+            let stored = localStorage.getItem('siyana_tech_excel_db_v9');
             if (!stored) {
-                localStorage.setItem('siyana_tech_excel_db_v8', JSON.stringify(excelSchoolsData));
+                localStorage.setItem('siyana_tech_excel_db_v9', JSON.stringify(excelSchoolsData));
                 return excelSchoolsData;
             }
             return JSON.parse(stored);
         }
 
         function getTickets() {
-            let stored = localStorage.getItem('siyana_tech_tickets_v8');
+            let stored = localStorage.getItem('siyana_tech_tickets_v9');
             if (!stored) {
-                localStorage.setItem('siyana_tech_tickets_v8', JSON.stringify(defaultTickets));
+                localStorage.setItem('siyana_tech_tickets_v9', JSON.stringify(defaultTickets));
                 return defaultTickets;
             }
             return JSON.parse(stored);
         }
 
         function saveTickets(tickets) {
-            localStorage.setItem('siyana_tech_tickets_v8', JSON.stringify(tickets));
+            localStorage.setItem('siyana_tech_tickets_v9', JSON.stringify(tickets));
         }
 
         function handleLogin(e) {
@@ -715,7 +715,7 @@
             if (role === 'supervisor') return 'مشرف صيانة';
             if (role === 'inspector') return 'مفتش عام';
             if (role === 'coordinator') return 'منسق عمليات';
-            if (role === 'tech') return 'فني ميداني';
+            if (role === 'tech') return 'فني ميداني (جميع المناطق)';
             return '';
         }
 
@@ -793,14 +793,14 @@
             }
         }
 
-        // Admin User Management Logic
+        // Admin User Management Logic (Technicians Default to ALL regions)
         function handleCreateUser(e) {
             e.preventDefault();
             let u = document.getElementById('newUsername').value.trim();
             let p = document.getElementById('newPass').value.trim();
             let name = document.getElementById('newName').value.trim();
             let role = document.getElementById('newRole').value;
-            let region = document.getElementById('newRegion').value;
+            let region = document.getElementById('newRegion').value || 'ALL';
 
             let users = getUsers();
             if (users.some(usr => usr.username === u)) {
@@ -810,7 +810,7 @@
 
             users.push({ username: u, pass: p, name, role, region });
             saveUsers(users);
-            showToast('تم إنشاء وتفعيل حساب المستخدم جديد بنجاح!');
+            showToast('تم إنشاء وتفعيل حساب المستخدم بصلاحية جميع المناطق بنجاح!');
             renderUsersList();
             document.getElementById('newUsername').value = '';
             document.getElementById('newPass').value = '';
@@ -837,12 +837,13 @@
 
             let html = '';
             users.forEach(u => {
+                let regDisplay = (u.region === 'ALL' || !u.region || u.role === 'tech') ? 'جميع المناطق (شاملة)' : u.region;
                 html += `
                     <tr class="hover:bg-slate-50 transition">
                         <td class="p-3 font-mono font-bold text-indigo-600">${escapeHTML(u.username)}</td>
                         <td class="p-3 font-bold">${escapeHTML(u.name)}</td>
                         <td class="p-3"><span class="bg-slate-100 text-slate-700 px-2 py-1 rounded-lg text-[11px] font-bold">${escapeHTML(getRoleTitle(u.role))}</span></td>
-                        <td class="p-3">${escapeHTML(u.region || 'جميع المناطق')}</td>
+                        <td class="p-3 font-bold text-indigo-700">${escapeHTML(regDisplay)}</td>
                         <td class="p-3">
                             ${u.username !== 'admin' ? `<button onclick="deleteUser('${u.username}')" class="text-rose-600 hover:text-rose-800 font-bold"><i class="fa-solid fa-trash"></i></button>` : '<span class="text-slate-400">أساسي</span>'}
                         </td>
@@ -1157,12 +1158,12 @@
             }
         }
 
-        // Technician Portal View
+        // Technician Portal View (Technicians get unrestricted access to ALL regions)
         function initTechRegionFilter() {
             let filterSelect = document.getElementById('techRegionFilter');
             let regions = getRegions();
-            let currentVal = filterSelect.value;
-            filterSelect.innerHTML = '<option value="all">جميع المناطق</option>';
+            let currentVal = filterSelect.value || 'all';
+            filterSelect.innerHTML = '<option value="all">جميع المناطق (صلاحية كاملة ومفتوحة)</option>';
             Object.keys(regions).forEach(reg => {
                 let opt = document.createElement('option');
                 opt.value = reg;
