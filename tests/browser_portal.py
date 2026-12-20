@@ -147,6 +147,40 @@ def check_technician(browser, site):
         assert not outside, outside
 
 
+def check_public_offline_shell(browser, site):
+    with browser.new_context(viewport={'width': 390, 'height': 844}) as context:
+        page = context.new_page()
+        login(page, site, 'browser_tech')
+        controlled = page.evaluate('''() => new Promise(resolve => {
+            const workers = navigator.serviceWorker;
+            if (workers?.controller) return resolve(true);
+            const timer = setTimeout(() => resolve(false), 15000);
+            workers?.addEventListener('controllerchange', () => {
+                clearTimeout(timer);
+                resolve(Boolean(workers.controller));
+            }, {once: true});
+        })''')
+        assert controlled, 'Service worker did not control the portal'
+        public_paths = page.evaluate('''async () => {
+            const items = await Promise.all((await caches.keys()).map(async key => (await caches.open(key)).keys()));
+            return items.flat().map(request => new URL(request.url).pathname).sort();
+        }''')
+        assert public_paths == ['/offline.html', '/portal.css'], public_paths
+
+        context.set_offline(True)
+        assert page.reload(wait_until='load').ok
+        expect(page.get_by_role('heading', level=1)).to_have_text('تعذّر الاتصال ببوابة صيانة تك')
+        expect(page.locator('form, #app-wrapper')).to_have_count(0)
+        assert page.evaluate('''async () => {
+            try { await fetch('/api/auth/session'); return false; }
+            catch (_) { return true; }
+        }'''), 'An offline request unexpectedly obtained a session response'
+
+        context.set_offline(False)
+        page.get_by_role('link', name='حاول الاتصال مجددًا').click()
+        expect(page.locator('#app-wrapper')).to_be_visible()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--engine', choices=('chromium', 'webkit', 'firefox'), default='chromium')
@@ -154,11 +188,16 @@ def main():
     parser.add_argument('--axe', help='Optional local pinned axe.min.js')
     args = parser.parse_args()
     with sync_playwright() as play, getattr(play, args.engine).launch(executable_path=args.executable) as browser:
-        for viewport in ({'width': 1366, 'height': 900}, {'width': 390, 'height': 844}):
+        for viewport in ({'width': 1366, 'height': 900}, {'width': 768, 'height': 900},
+                         {'width': 390, 'height': 844}):
             with serve() as site:
                 check_admin(browser, site, viewport, axe=args.axe)
                 check_technician(browser, site)
             print(f'{args.engine} {browser.version} {viewport["width"]}px portal passed', flush=True)
+        if args.engine == 'chromium':
+            with serve() as site:
+                check_public_offline_shell(browser, site)
+            print('chromium: public-only cache, offline reload, private session denial, reconnect passed', flush=True)
 
 
 if __name__ == '__main__':

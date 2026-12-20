@@ -70,4 +70,10 @@ jobs:
           python -m pip install --only-binary=:all: -r requirements.txt playwright==1.62.0
           python -m playwright install --with-deps "$TEST_ENGINE"
       - name: Test the bilingual and responsive portal through the web server
-        run: python tests/browser_portal.py --engine "$TEST_ENGINE"
+        run: |
+          options=()
+          if [ "$TEST_ENGINE" = chromium ]; then
+            npm install --prefix "$RUNNER_TEMP/axe" --ignore-scripts --no-audit --no-fund axe-core@4.11.1
+            options=(--axe "$RUNNER_TEMP/axe/node_modules/axe-core/axe.min.js")
+          fi
+          python tests/browser_portal.py --engine "$TEST_ENGINE" "${options[@]}"

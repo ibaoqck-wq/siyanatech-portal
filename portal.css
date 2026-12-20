@@ -69,7 +69,19 @@ body.portal-body {
 
 .portal-main td { overflow-wrap: anywhere; }
 
+#recent-tickets-table td:first-child { white-space: nowrap; }
+
 .portal-main :is(button, .attachment-control) { min-height: 2.5rem; }
+
+.school-actions {
+  display: inline-flex;
+  gap: .25rem;
+  border-inline-start: 1px solid var(--portal-border);
+  margin-inline-start: .45rem;
+  padding-inline-start: .35rem;
+}
+
+.school-actions button { min-inline-size: 2.75rem; border-radius: .45rem; }
 
 .portal-main .text-slate-400 { color: #526478; }
 

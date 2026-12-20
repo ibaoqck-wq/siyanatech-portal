@@ -72,6 +72,12 @@ let imageInvoker = null;
 let assignment = null;
 let assignmentGeneration = 0;
 let editingUser = null;
+const LOGOUT_PENDING_KEY = 'siyana:logout-pending';
+let logoutPending = readLogoutPending();
+let logoutCsrf = '';
+let logoutInProgress = false;
+let loginLocked = false;
+let sessionRotation = null;
 
 function escapeHTML(value) {
     return String(value ?? '').replace(/[&<>"']/g, (character) => ({
@@ -152,10 +158,10 @@ class ApiError extends Error {
 }
 
 async function api(path, options = {}) {
-    const { method = 'GET', json, csv } = options;
+    const { method = 'GET', json, csv, csrf = csrfToken } = options;
     const headers = { Accept: csv ? 'text/csv' : 'application/json' };
     if (json !== undefined) headers['Content-Type'] = 'application/json';
-    if (method !== 'GET' && csrfToken) headers['X-CSRF-Token'] = csrfToken;
+    if (method !== 'GET' && csrf) headers['X-CSRF-Token'] = csrf;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12_000);
     try {
@@ -209,6 +215,38 @@ function syncConnectionStatus() {
         'الاتصال غير متاح. أعد الاتصال قبل إرسال التغييرات.',
         'You are offline. Reconnect before submitting changes.'
     ) : '';
+    renderLogoutStatus();
+}
+
+function readLogoutPending() {
+    try { return sessionStorage.getItem(LOGOUT_PENDING_KEY) === '1'; }
+    catch (_) { return false; }
+}
+
+function rememberLogoutPending(pending) {
+    logoutPending = pending;
+    try {
+        if (pending) sessionStorage.setItem(LOGOUT_PENDING_KEY, '1');
+        else sessionStorage.removeItem(LOGOUT_PENDING_KEY);
+    } catch (_) {
+        // The lock still applies in this page when tab storage is unavailable.
+    }
+}
+
+function renderLogoutStatus() {
+    const status = byId('logout-status');
+    const retry = byId('logout-retry');
+    status.hidden = !logoutPending;
+    status.textContent = logoutPending ? choose(
+        'أُغلقت مساحة العمل على هذا الجهاز. لا يزال إنهاء الجلسة على الخادم قيد التأكيد.',
+        'The workspace was closed on this device. Server sign-out is still pending.'
+    ) : '';
+    retry.hidden = !logoutPending;
+    retry.disabled = logoutInProgress || !navigator.onLine;
+    if (loginLocked !== logoutPending) {
+        loginLocked = logoutPending;
+        for (const id of ['login-user', 'login-pass', 'login-otp', 'login-submit']) byId(id).disabled = loginLocked;
+    }
 }
 
 function clearSession() {
@@ -234,6 +272,7 @@ function clearSession() {
     activeTab = '';
     byId('ticketForm').reset();
     byId('newUsername').form?.reset();
+    byId('toast-container').replaceChildren();
     byId('app-wrapper').classList.add('hidden');
     byId('login-pass').value = '';
     if (byId('login-otp')) byId('login-otp').value = '';
@@ -278,7 +317,8 @@ function showWorkspace() {
         return;
     }
     if (!activeTab || !allowedTabs[activeTab]?.includes(currentUser.role)) {
-        activeTab = Object.keys(allowedTabs).find((tab) => allowedTabs[tab].includes(currentUser.role));
+        activeTab = currentUser.role === 'tech' ? 'tech'
+            : Object.keys(allowedTabs).find((tab) => allowedTabs[tab].includes(currentUser.role));
     }
     switchTab(activeTab);
 }
@@ -311,6 +351,11 @@ async function reloadWorkspace() {
 }
 
 async function hydrateSession() {
+    if (logoutPending) {
+        showLogin();
+        renderLogoutStatus();
+        return;
+    }
     const now = generation;
     const response = await api('/api/auth/session');
     if (now !== generation) return;
@@ -324,18 +369,16 @@ async function hydrateSession() {
 }
 
 async function handleLogin(event) {
+    if (logoutPending) return;
+    const current = generation;
     const body = {username: value('login-user'), password: byId('login-pass').value};
     if (byId('login-otp')?.value) body.code = value('login-otp');
+    let response;
     try {
-        const response = await api('/api/auth/login', {method: 'POST', json: body});
+        response = await api('/api/auth/login', {method: 'POST', json: body});
         if (!response.user) throw new ApiError('invalid_credentials');
-        clearSession();
-        acceptSession(response);
-        if (byId('login-otp-field')) byId('login-otp-field').hidden = true;
-        showWorkspace();
-        showToast(choose(`مرحبًا بك، ${currentUser.name}`, `Welcome, ${currentUser.name}`), 'info');
-        await reloadWorkspace();
     } catch (error) {
+        if (current !== generation) return;
         if (error.message === 'mfa_code_required') {
             byId('login-otp-field').hidden = false;
             byId('login-otp').focus();
@@ -345,15 +388,64 @@ async function handleLogin(event) {
         if (error.status === 401 && !currentUser) throw new ApiError('invalid_credentials');
         throw error;
     }
+    if (current !== generation) return;
+    clearSession();
+    acceptSession(response);
+    byId('login-otp-field').hidden = true;
+    showWorkspace();
+    showToast(choose(`مرحبًا بك، ${currentUser.name}`, `Welcome, ${currentUser.name}`), 'info');
+    await reloadWorkspace();
 }
 
 async function logout() {
-    await api('/api/auth/logout', {method: 'POST', json: {}});
+    logoutCsrf = csrfToken;
+    rememberLogoutPending(true);
     clearSession();
     byId('login-user').value = '';
     showLogin();
+    renderLogoutStatus();
+    byId('logout-status').focus();
+    await finishLogout();
+}
+
+function finishLocalLogout() {
+    logoutCsrf = '';
+    rememberLogoutPending(false);
+    renderLogoutStatus();
     byId('login-user').focus();
     showToast(choose('تم تسجيل الخروج.', 'Signed out.'), 'info');
+}
+
+async function finishLogout(refreshSession = false) {
+    if (!logoutPending || logoutInProgress || !navigator.onLine || (!logoutCsrf && !refreshSession)) return;
+    logoutInProgress = true;
+    renderLogoutStatus();
+    try {
+        // If a password or MFA change is already finishing, end the session it issued.
+        const rotated = await sessionRotation?.catch(() => null);
+        let token = rotated?.csrfToken || logoutCsrf;
+        if (!token || refreshSession) {
+            const session = await api('/api/auth/session');
+            if (!session.user) {
+                finishLocalLogout();
+                return;
+            }
+            token = session.csrfToken;
+        }
+        await api('/api/auth/logout', {method: 'POST', json: {}, csrf: token});
+        finishLocalLogout();
+    } catch (error) {
+        if (error.status === 401) finishLocalLogout();
+        // A changed token requires an explicit retry; do not automatically sign out a newly opened session.
+        else if (error.message === 'invalid_csrf') logoutCsrf = '';
+    } finally {
+        logoutInProgress = false;
+        renderLogoutStatus();
+    }
+}
+
+function retryLogout() {
+    return finishLogout(true);
 }
 
 function toggleLanguage() {
@@ -572,13 +664,18 @@ function closeAccount() {
 }
 
 async function prepareMfa() {
-    enrollment = await api('/api/auth/mfa/setup', {method: 'POST', json: {}});
+    const current = generation;
+    const started = await api('/api/auth/mfa/setup', {method: 'POST', json: {}});
+    if (current !== generation || !currentUser || !byId('account-dialog').open) return;
+    enrollment = started;
     renderAccount();
     byId('enroll-code').focus();
 }
 
 async function confirmMfa() {
-    const response = await api('/api/auth/mfa/confirm', {method: 'POST', json: {code: value('enroll-code')}});
+    const current = generation;
+    const response = await rotateSession('/api/auth/mfa/confirm', {code: value('enroll-code')});
+    if (current !== generation || !currentUser) return;
     acceptSession(response);
     enrollment = null;
     closeAccount();
@@ -588,12 +685,26 @@ async function confirmMfa() {
 }
 
 async function changePassword() {
-    const response = await api('/api/auth/password', {method: 'POST', json: {
+    const current = generation;
+    const response = await rotateSession('/api/auth/password', {
         currentPassword: byId('current-password').value, newPassword: byId('new-password').value,
-    }});
+    });
+    if (current !== generation || !currentUser) return;
     acceptSession(response);
     closeAccount();
     showToast(choose('تم تغيير كلمة المرور وإنهاء الجلسات الأخرى.', 'Password changed and other sessions signed out.'));
+}
+
+async function rotateSession(path, json) {
+    const request = api(path, {method: 'POST', json});
+    sessionRotation = request;
+    try {
+        const response = await request;
+        if (logoutPending) logoutCsrf = response.csrfToken || logoutCsrf;
+        return response;
+    } finally {
+        if (sessionRotation === request) sessionRotation = null;
+    }
 }
 
 function newRequestId() {
@@ -755,11 +866,13 @@ async function handleDeleteSchool(region, index) {
 }
 
 async function exportTicketsCSV() {
+    const current = generation;
     const query = new URLSearchParams();
     if (byId('ticket-search')?.value) query.set('q', value('ticket-search'));
     const status = byId('ticket-status-filter')?.value;
     if (status) query.set('status', status);
     const blob = await api(`/api/tickets.csv?${query}`, {csv: true});
+    if (current !== generation || !currentUser) return;
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -856,7 +969,7 @@ function closeImageModal() {
 
 function registerEvents() {
     const actions = {
-        handleLogin, toggleLanguage, logout, switchTab, openAccount, closeAccount, prepareMfa, confirmMfa, changePassword,
+        handleLogin, toggleLanguage, logout, retryLogout, switchTab, openAccount, closeAccount, prepareMfa, confirmMfa, changePassword,
         createTicket, handleImageUpload, clearImage, updateSchoolsDropdown, loadData, filterTickets, exportTicketsCSV,
         assignTechnician, closeAssignment, saveAssignment, supervisorApproveTicket, rejectTicketBackToTech, inspectorCloseTicket,
         handleCreateUser, deleteUser, editUser, closeUserEdit, saveUserEdit, handleAddNewRegion, handleRenameRegion, handleDeleteRegion,
@@ -921,7 +1034,10 @@ function registerEvents() {
         editingUser = null;
         byId('user-edit-dialog').replaceChildren();
     });
-    window.addEventListener('online', syncConnectionStatus);
+    window.addEventListener('online', () => {
+        syncConnectionStatus();
+        void finishLogout();
+    });
     window.addEventListener('offline', syncConnectionStatus);
     window.addEventListener('pagehide', () => {
         clearSession();
@@ -1175,7 +1291,7 @@ function renderDashboard() {
 
             tableHtml += `
                 <tr class="hover:bg-slate-50 transition">
-                    <td class="p-3.5 font-mono font-bold text-indigo-700">${escapeHTML(t.id)}</td>
+                    <td class="p-3.5 font-mono font-bold text-indigo-700"><bdi>${escapeHTML(t.id)}</bdi></td>
                     <td class="p-3.5">${imgThumb}</td>
                     <td class="p-3.5 font-semibold text-slate-800">${escapeHTML(t.region)}</td>
                     <td class="p-3.5 font-bold text-slate-800">${escapeHTML(t.school)}</td>
@@ -1411,9 +1527,9 @@ function renderExcelDatabaseView() {
         let schools = regions[reg];
         let schoolsHtml = schools.map((s, idx) => {
             let adminSchoolControls = (currentUser && currentUser.role === 'admin') ? `
-                <span class="inline-flex items-center gap-1.5 border-r border-slate-200 mr-2 pr-1.5">
-                    <button data-action="handleEditSchool" ${actionArguments(reg, idx)} title="${choose('تعديل المدرسة', 'Edit school')}" class="text-indigo-600 hover:text-indigo-800"><i class="fa-solid fa-pen-to-square text-[10px]"></i></button>
-                    <button data-action="handleDeleteSchool" ${actionArguments(reg, idx)} title="${choose('حذف المدرسة', 'Delete school')}" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash text-[10px]"></i></button>
+                <span class="school-actions">
+                    <button type="button" data-action="handleEditSchool" ${actionArguments(reg, idx)} aria-label="${choose('تعديل المدرسة', 'Edit school')}: ${escapeHTML(s)}" class="text-indigo-600 hover:text-indigo-800"><i class="fa-solid fa-pen-to-square text-[10px]" aria-hidden="true"></i></button>
+                    <button type="button" data-action="handleDeleteSchool" ${actionArguments(reg, idx)} aria-label="${choose('حذف المدرسة', 'Delete school')}: ${escapeHTML(s)}" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash text-[10px]" aria-hidden="true"></i></button>
                 </span>
             ` : '';
 
@@ -1427,7 +1543,7 @@ function renderExcelDatabaseView() {
 
         let adminRegionControls = (currentUser && currentUser.role === 'admin') ? `
             <div class="flex items-center gap-1.5">
-                <button data-action="handleRenameRegion" ${actionArguments(reg)} class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold px-2.5 py-1 rounded-lg border border-indigo-200 transition"><i class="fa-solid fa-pen ml-1"></i> تعديل الاسم</button>
+                <button data-action="handleRenameRegion" ${actionArguments(reg)} class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold px-2.5 py-1 rounded-lg border border-indigo-200 transition"><i class="fa-solid fa-pen ml-1"></i> ${choose('تعديل الاسم', 'Rename region')}</button>
                 <button data-action="handleDeleteRegion" ${actionArguments(reg)} class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-2.5 py-1 rounded-lg border border-rose-200 transition"><i class="fa-solid fa-trash ml-1"></i> ${choose('حذف المنطقة', 'Delete region')}</button>
             </div>
         ` : '';
@@ -1443,12 +1559,12 @@ function renderExcelDatabaseView() {
             <div class="bg-white border border-slate-200 rounded-3xl p-5 space-y-3 shadow-2xs">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-100 pb-3 gap-2">
                     <div class="flex items-center gap-2">
-                        <h3 class="font-black text-slate-800 text-sm flex items-center gap-1.5"><i class="fa-solid fa-map-location-dot text-indigo-600"></i> المنطقة / القطاع: ${escapeHTML(reg)}</h3>
+                        <h3 class="font-black text-slate-800 text-sm flex items-center gap-1.5"><i class="fa-solid fa-map-location-dot text-indigo-600"></i> ${choose('المنطقة / القطاع:', 'Region / sector:')} ${escapeHTML(reg)}</h3>
                         <span class="text-[11px] bg-indigo-50 text-indigo-800 font-bold px-2.5 py-0.5 rounded-full">${choose('عدد المدارس:', 'Schools:')} ${schools.length}</span>
                     </div>
                     ${adminRegionControls}
                 </div>
-                <div class="flex flex-wrap gap-2 pt-1">${schoolsHtml || '<span class="text-xs text-slate-400">لا توجد مدارس مسجلة في هذه المنطقة حتى الآن</span>'}</div>
+                <div class="flex flex-wrap gap-2 pt-1">${schoolsHtml || `<span class="text-xs text-slate-400">${choose('لا توجد مدارس مسجلة في هذه المنطقة حتى الآن', 'There are no schools in this region yet.')}</span>`}</div>
                 ${adminAddSchoolForm}
             </div>
         `;
