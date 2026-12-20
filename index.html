@@ -1,104 +1,96 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" id="html-root">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="utf-8">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'self'">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SiyanaTech Enterprise - منصة الصيانة المؤسسية</title>
-    
-    <!-- PWA Meta Tags -->
-    <meta name="theme-color" content="#3730a3">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17245b">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="SiyanaTech">
-
-    <!-- Inline Web App Manifest -->
-    <link rel="manifest" href='data:application/json,{"name":"SiyanaTech Enterprise Portal","short_name":"SiyanaTech","start_url":".","display":"standalone","background_color":"#f8fafc","theme_color":"#3730a3","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/1048/1048953.png","sizes":"512x512","type":"image/png"}]}'>
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts (Cairo) -->
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        cairo: ['Cairo', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body { font-family: 'Cairo', sans-serif; }
-        @keyframes fadeInOut {
-            0% { opacity: 0; transform: translateY(20px); }
-            10% { opacity: 1; transform: translateY(0); }
-            90% { opacity: 1; transform: translateY(0); }
-            100% { opacity: 0; transform: translateY(-20px); }
-        }
-        .toast-notification {
-            animation: fadeInOut 3.5s ease-in-out forwards;
-        }
-    </style>
+    <title>SiyanaTech Enterprise — منصة الصيانة المؤسسية</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" href="/assets/ui/icon-192.png">
+    <link rel="apple-touch-icon" href="/assets/ui/apple-touch-icon.png">
+    <link rel="stylesheet" href="/assets/ui/utilities.css">
+    <link rel="stylesheet" href="/assets/ui/icons.css">
+    <link rel="stylesheet" href="/assets/ui/fonts.css">
+    <link rel="stylesheet" href="/portal.css">
+    <script src="/portal.js" defer></script>
+    <script src="/pwa.js" defer></script>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+<body class="portal-body bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
     <!-- TOAST CONTAINER -->
-    <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+    <div id="toast-container" class="portal-toasts fixed bottom-5 z-50 flex flex-col space-y-2 pointer-events-none" role="status" aria-live="polite" aria-atomic="false"></div>
 
-    <!-- LOGIN SCREEN -->
-    <div id="login-screen" class="fixed inset-0 bg-slate-900/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 space-y-6 border border-slate-100">
-            <div class="text-center space-y-2">
-                <div class="bg-indigo-700 text-white w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-2xl shadow-lg shadow-indigo-200">
-                    <i class="fa-solid fa-shield-halved"></i>
+    <p id="network-status" class="network-status" role="status" aria-live="polite" hidden></p>
+    <div id="login-screen" class="login-screen">
+        <div class="login-card">
+            <aside class="login-brand" aria-labelledby="login-brand-title">
+                <div class="brand-symbol"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i></div>
+                <p id="login-brand-title" class="login-brand-title">SiyanaTech Enterprise</p>
+                <p class="login-brand-intro" data-i18n="login_sub">نظام إدارة الصيانة والأعمال الميدانية المؤسسي</p>
+                <div class="login-roles">
+                    <h2 data-i18n="login_roles_title">الأدوار المؤسسية</h2>
+                    <ul>
+                        <li data-i18n="role_admin">مدير النظام</li>
+                        <li data-i18n="role_ops_mgr">مدير التشغيل</li>
+                        <li data-i18n="role_inspector">المفتش العام</li>
+                        <li data-i18n="role_supervisor">مشرف الصيانة</li>
+                        <li data-i18n="role_coordinator">منسق العمليات</li>
+                        <li data-i18n="role_tech">الفني الميداني</li>
+                        <li data-i18n="role_auditor">مراقب التدقيق</li>
+                    </ul>
                 </div>
-                <h2 class="text-2xl font-black text-slate-800" data-i18n="app_title">SiyanaTech Enterprise</h2>
-                <p class="text-xs text-slate-500 font-semibold" data-i18n="login_sub">نظام إدارة الصيانة والأعمال الميدانية المؤسسي</p>
-            </div>
-
-            <form onsubmit="handleLogin(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="label_username">اسم المستخدم</label>
-                    <input type="text" id="login-user" required placeholder="admin / ops_mgr / inspector / supervisor / coordinator / tech / auditor" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600">
+            </aside>
+            <main class="login-form-pane" aria-labelledby="login-heading">
+                <div class="login-toolbar">
+                    <button type="button" class="language-button" data-action="toggleLanguage">
+                        <i class="fa-solid fa-globe" aria-hidden="true"></i> <span data-language-label>English</span>
+                    </button>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="label_password">كلمة المرور</label>
-                    <input type="password" id="login-pass" required placeholder="••••••••" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                <h1 id="login-heading" data-i18n="login_heading">تسجيل الدخول</h1>
+                <p class="login-help" data-i18n="login_help">استخدم الحساب الذي خصصه لك مسؤول الشركة.</p>
+                <noscript>
+                    <p class="login-help">تحتاج البوابة إلى تفعيل JavaScript. Enable JavaScript to use the portal.</p>
+                </noscript>
+                <form id="login-form" method="post" data-action="handleLogin" data-event="submit" data-pass="event" class="space-y-4">
+                    <div>
+                        <label for="login-user" data-i18n="label_username">اسم المستخدم</label>
+                        <input type="text" id="login-user" required autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" maxlength="64">
+                    </div>
+                    <div>
+                        <label for="login-pass" data-i18n="label_password">كلمة المرور</label>
+                        <input type="password" id="login-pass" required autocomplete="current-password">
+                    </div>
+                    <div id="login-otp-field" hidden>
+                        <label for="login-otp" data-i18n="login_otp">رمز التحقق</label>
+                        <input type="text" id="login-otp" autocomplete="one-time-code" inputmode="numeric" dir="ltr" pattern="[0-9]{6}" maxlength="6">
+                    </div>
+                    <button id="login-submit" type="submit" class="login-submit">
+                        <span data-i18n="btn_login">تسجيل الدخول</span> <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+                    </button>
+                </form>
+                <div class="installation-controls">
+                    <button type="button" id="install-portal" class="language-button" hidden>
+                        <i class="fa-solid fa-download" aria-hidden="true"></i>
+                        <span data-i18n="pwa_install">تثبيت البوابة</span>
+                    </button>
+                    <span id="install-status" role="status"></span>
                 </div>
-                <button type="submit" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-3.5 rounded-xl transition shadow-md shadow-indigo-100 flex items-center justify-center gap-2">
-                    <span data-i18n="btn_login">تسجيل الدخول</span> <i class="fa-solid fa-right-to-bracket"></i>
-                </button>
-            </form>
-
-            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-[11px] text-slate-600 space-y-1">
-                <p class="font-bold text-slate-800 mb-1.5" data-i18n="demo_accounts_title"><i class="fa-solid fa-users text-indigo-600 ml-1"></i> الحسابات المؤسسية المتاحة:</p>
-                <div class="grid grid-cols-2 gap-1 font-mono">
-                    <p>• <b>مدير النظام:</b> admin/123</p>
-                    <p>• <b>مدير التشغيل:</b> ops_mgr/123</p>
-                    <p>• <b>المفتش العام:</b> inspector/123</p>
-                    <p>• <b>المشرف:</b> supervisor/123</p>
-                    <p>• <b>المنسق:</b> coordinator/123</p>
-                    <p>• <b>الفني الميداني:</b> tech/123</p>
-                    <p>• <b>مراقب/قارئ:</b> auditor/123</p>
-                </div>
-            </div>
+            </main>
         </div>
     </div>
 
     <!-- MAIN APP WRAPPER -->
-    <div id="app-wrapper" class="hidden flex-col min-h-screen">
-        <header class="bg-indigo-900 text-white shadow-lg border-b border-indigo-800">
-            <div class="container mx-auto px-4 py-3.5 flex flex-col lg:flex-row justify-between items-center gap-4">
+    <div id="app-wrapper" class="portal-app hidden flex-col min-h-screen">
+        <a href="#portal-main" class="skip-link" data-i18n="skip_to_content">انتقل إلى المحتوى</a>
+        <header class="portal-header bg-indigo-900 text-white shadow-lg border-b border-indigo-800">
+            <div class="portal-toolbar container mx-auto px-4 py-3.5 flex flex-col lg:flex-row justify-between items-center gap-4">
                 <div class="flex items-center space-x-3 space-x-reverse">
                     <div class="bg-white/10 p-2.5 rounded-xl border border-white/10">
-                        <i class="fa-solid fa-screwdriver-wrench text-2xl text-amber-300"></i>
+                        <i class="fa-solid fa-screwdriver-wrench text-2xl text-amber-300" aria-hidden="true"></i>
                     </div>
                     <div>
                         <h1 class="text-xl font-black tracking-wide" data-i18n="app_title">SiyanaTech Enterprise</h1>
@@ -106,77 +98,96 @@
                     </div>
                 </div>
 
-                <div id="nav-tabs-container" class="flex flex-wrap justify-center bg-indigo-950/60 p-1.5 rounded-2xl gap-1 border border-white/5"></div>
+                <nav id="nav-tabs-container" class="portal-navigation flex flex-wrap justify-center bg-indigo-950/60 p-1.5 rounded-2xl gap-1 border border-white/5" aria-label="أقسام البوابة" data-i18n-label="portal_sections"></nav>
 
                 <div class="flex items-center gap-2">
-                    <button onclick="toggleLanguage()" class="bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1 border border-white/10">
-                        <i class="fa-solid fa-globe"></i> <span id="lang-btn-text">English</span>
+                    <button data-action="toggleLanguage" class="bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1 border border-white/10">
+                        <i class="fa-solid fa-globe" aria-hidden="true"></i> <span id="lang-btn-text">English</span>
                     </button>
-                    <button onclick="logout()" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition flex items-center shadow-sm">
-                        <i class="fa-solid fa-right-from-bracket ml-1.5"></i> <span data-i18n="btn_logout">خروج</span>
+                    <button type="button" id="account-button" data-action="openAccount" class="bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1 border border-white/10">
+                        <i class="fa-solid fa-user-shield" aria-hidden="true"></i> <span data-i18n="account_security">أمان الحساب</span>
+                    </button>
+                    <button data-action="logout" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition flex items-center shadow-sm">
+                        <i class="fa-solid fa-right-from-bracket ml-1.5" aria-hidden="true"></i> <span data-i18n="btn_logout">خروج</span>
                     </button>
                 </div>
             </div>
         </header>
 
-        <main class="container mx-auto px-4 py-8 flex-grow">
+        <main id="portal-main" class="portal-main container mx-auto px-4 py-8 flex-grow" tabindex="-1">
 
             <!-- 1. DASHBOARD TAB -->
-            <section id="tab-dashboard" class="space-y-6">
+            <section id="tab-dashboard" class="space-y-6" aria-labelledby="dashboard-heading">
+                <h2 id="dashboard-heading" class="page-title" data-i18n="dashboard_title">لوحة التحكم</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between">
                         <div>
-                            <p class="text-xs font-bold text-slate-500" data-i18n="stat_total">إجمالي أمور العمل</p>
+                            <p class="text-xs font-bold text-slate-500" data-i18n="stat_total">إجمالي أوامر العمل</p>
                             <h3 id="stat-total" class="text-2xl font-black text-slate-800 mt-1">0</h3>
                         </div>
-                        <div class="bg-indigo-50 text-indigo-700 p-3.5 rounded-2xl"><i class="fa-solid fa-ticket text-xl"></i></div>
+                        <div class="bg-indigo-50 text-indigo-700 p-3.5 rounded-2xl"><i class="fa-solid fa-ticket text-xl" aria-hidden="true"></i></div>
                     </div>
                     <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between">
                         <div>
                             <p class="text-xs font-bold text-slate-500" data-i18n="stat_pending">قيد المعالجة الميدانية</p>
                             <h3 id="stat-pending" class="text-2xl font-black text-amber-600 mt-1">0</h3>
                         </div>
-                        <div class="bg-amber-50 text-amber-600 p-3.5 rounded-2xl"><i class="fa-solid fa-clock-rotate-left text-xl"></i></div>
+                        <div class="bg-amber-50 text-amber-600 p-3.5 rounded-2xl"><i class="fa-solid fa-clock-rotate-left text-xl" aria-hidden="true"></i></div>
                     </div>
                     <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between">
                         <div>
                             <p class="text-xs font-bold text-slate-500" data-i18n="stat_review">بانتظار الاعتماد والمراجعة</p>
                             <h3 id="stat-completed" class="text-2xl font-black text-indigo-600 mt-1">0</h3>
                         </div>
-                        <div class="bg-indigo-50 text-indigo-600 p-3.5 rounded-2xl"><i class="fa-solid fa-list-check text-xl"></i></div>
+                        <div class="bg-indigo-50 text-indigo-600 p-3.5 rounded-2xl"><i class="fa-solid fa-list-check text-xl" aria-hidden="true"></i></div>
                     </div>
                     <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between">
                         <div>
                             <p class="text-xs font-bold text-slate-500" data-i18n="stat_closed">مغلق ومعتمد نهائياً</p>
                             <h3 id="stat-issue" class="text-2xl font-black text-emerald-600 mt-1">0</h3>
                         </div>
-                        <div class="bg-emerald-50 text-emerald-600 p-3.5 rounded-2xl"><i class="fa-solid fa-circle-check text-xl"></i></div>
+                        <div class="bg-emerald-50 text-emerald-600 p-3.5 rounded-2xl"><i class="fa-solid fa-circle-check text-xl" aria-hidden="true"></i></div>
                     </div>
                 </div>
 
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                     <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-3 bg-slate-50/50">
                         <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
-                            <i class="fa-solid fa-rectangle-list text-indigo-600"></i>
+                            <i class="fa-solid fa-rectangle-list text-indigo-600" aria-hidden="true"></i>
                             <span data-i18n="table_title">سجل التذاكر وأوامر العمل الميدانية</span>
                         </h3>
                         <div class="flex items-center gap-2">
-                            <button onclick="exportTicketsCSV()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl font-bold transition flex items-center gap-1 shadow-xs"><i class="fa-solid fa-file-excel"></i> <span data-i18n="btn_export">تصدير تقرير Excel</span></button>
-                            <button onclick="loadData()" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-2 rounded-xl font-bold transition flex items-center gap-1"><i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">تحديث</span></button>
+                            <button data-action="exportTicketsCSV" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl font-bold transition flex items-center gap-1 shadow-xs"><i class="fa-solid fa-file-excel" aria-hidden="true"></i> <span data-i18n="btn_export">تصدير تقرير Excel</span></button>
+                            <button data-action="loadData" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-2 rounded-xl font-bold transition flex items-center gap-1"><i class="fa-solid fa-rotate" aria-hidden="true"></i> <span data-i18n="btn_refresh">تحديث</span></button>
                         </div>
                     </div>
-                    <div class="overflow-x-auto">
+                    <div class="report-filters">
+                        <div>
+                            <label for="ticket-search" data-i18n="ticket_search">ابحث برقم الأمر أو المدرسة أو نوع العطل</label>
+                            <input type="search" id="ticket-search" data-action="filterTickets" data-event="input" maxlength="100">
+                        </div>
+                        <div>
+                            <label for="ticket-status-filter" data-i18n="ticket_status_filter">حالة أمر العمل</label>
+                            <select id="ticket-status-filter" data-action="filterTickets" data-event="change">
+                                <option value="" data-i18n="filter_all">جميع الحالات</option>
+                                <option value="pending" data-i18n="stat_pending">قيد المعالجة الميدانية</option>
+                                <option value="review" data-i18n="stat_review">بانتظار الاعتماد والمراجعة</option>
+                                <option value="closed" data-i18n="stat_closed">مغلق ومعتمد نهائياً</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto" tabindex="0" role="region" aria-label="جدول أوامر العمل" data-i18n-label="table_title">
                         <table class="w-full text-right border-collapse">
                             <thead>
                                 <tr class="bg-slate-100/70 text-slate-600 text-xs font-bold uppercase tracking-wider">
-                                    <th class="p-3.5" data-i18n="th_order_no">رقم أمر العمل</th>
-                                    <th class="p-3.5" data-i18n="th_image">صورة التكت</th>
-                                    <th class="p-3.5" data-i18n="th_region">المنطقة</th>
-                                    <th class="p-3.5" data-i18n="th_school">المدرسة والرمز</th>
-                                    <th class="p-3.5" data-i18n="th_device">نوع العطل</th>
-                                    <th class="p-3.5" data-i18n="th_sla">مستوى SLA</th>
-                                    <th class="p-3.5" data-i18n="th_status">الحالة</th>
-                                    <th class="p-3.5" data-i18n="th_date">التاريخ</th>
+                                    <th scope="col" class="p-3.5" data-i18n="th_order_no">رقم أمر العمل</th>
+                                    <th scope="col" class="p-3.5" data-i18n="th_image">صورة التكت</th>
+                                    <th scope="col" class="p-3.5" data-i18n="th_region">المنطقة</th>
+                                    <th scope="col" class="p-3.5" data-i18n="th_school">المدرسة والرمز</th>
+                                    <th scope="col" class="p-3.5" data-i18n="th_device">نوع العطل</th>
+                                    <th scope="col" class="p-3.5" data-i18n="th_sla">مستوى SLA</th>
+                                    <th scope="col" class="p-3.5" data-i18n="th_status">الحالة</th>
+                                    <th scope="col" class="p-3.5" data-i18n="th_date">التاريخ</th>
                                 </tr>
                             </thead>
                             <tbody id="recent-tickets-table" class="divide-y divide-slate-100 text-xs"></tbody>
@@ -189,45 +200,45 @@
             <section id="tab-admin" class="hidden max-w-3xl mx-auto bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
                 <div class="mb-6 border-b border-slate-100 pb-4">
                     <h2 class="text-xl font-black text-slate-800 flex items-center gap-2">
-                        <i class="fa-solid fa-file-circle-plus text-indigo-600"></i>
+                        <i class="fa-solid fa-file-circle-plus text-indigo-600" aria-hidden="true"></i>
                         <span data-i18n="tab_upload_title">إنشاء ورفع أمر عمل جديد</span>
                     </h2>
                     <p class="text-xs text-slate-500 font-semibold" data-i18n="tab_upload_sub">أدخل بيانات البلاغ بدقة مع ربطه بالمنطقة، المدرسة، والأولوية الزمنية SLA</p>
                 </div>
                 
-                <form id="ticketForm" onsubmit="createTicket(event)" class="space-y-5">
+                <form id="ticketForm" method="post" data-action="createTicket" data-event="submit" data-pass="event" class="space-y-5">
                     
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="label_order_number">رقم أمر العمل (Work Order No):</label>
-                            <input type="text" id="orderNumberInput" placeholder="ORD-2026-XXXX (توليد تلقائي)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                            <label for="orderNumberInput" class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="label_order_number">رقم أمر العمل (Work Order No):</label>
+                            <input type="text" id="orderNumberInput" dir="auto" placeholder="ORD-YYYY-XXXX" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-indigo-600">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="label_sla_level">مستوى الأولوية والمهلة (SLA):</label>
+                            <label for="slaLevel" class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="label_sla_level">مستوى الأولوية والمهلة (SLA):</label>
                             <select id="slaLevel" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-600">
-                                <option value="Critical">حرجة (Critical - استجابة 1 ساعة / إصلاح 4 ساعات)</option>
-                                <option value="High">عالية (High - استجابة 2 ساعة / إصلاح 8 ساعات)</option>
-                                <option value="Medium" selected>متوسطة (Medium - استجابة 4 ساعات / إصلاح 24 ساعة)</option>
-                                <option value="Low">منخفضة (Low - استجابة 8 ساعات / إصلاح 48 ساعة)</option>
+                                <option value="Critical" data-english="Critical · Response 1 h / Repair 4 h">حرجة (Critical - استجابة 1 ساعة / إصلاح 4 ساعات)</option>
+                                <option value="High" data-english="High · Response 2 h / Repair 8 h">عالية (High - استجابة 2 ساعة / إصلاح 8 ساعات)</option>
+                                <option value="Medium" selected data-english="Medium · Response 4 h / Repair 24 h">متوسطة (Medium - استجابة 4 ساعات / إصلاح 24 ساعة)</option>
+                                <option value="Low" data-english="Low · Response 8 h / Repair 48 h">منخفضة (Low - استجابة 8 ساعات / إصلاح 48 ساعة)</option>
                             </select>
                         </div>
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-2" data-i18n="label_attach_image">إرفاق صورة التكت الميداني:</label>
+                    <fieldset>
+                        <legend class="block text-xs font-bold text-slate-700 mb-2" data-i18n="label_attach_image">إرفاق صورة بلاغ الصيانة</legend>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div class="border-2 border-dashed border-amber-300 rounded-2xl p-4 text-center hover:border-amber-500 transition bg-amber-50/20">
-                                <input type="file" id="ticketFileCamera" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(this)">
+                            <div class="attachment-control border-2 border-dashed border-amber-300 rounded-2xl p-4 text-center hover:border-amber-500 transition bg-amber-50/20">
+                                <input type="file" id="ticketFileCamera" accept="image/jpeg,image/png,image/webp" capture="environment" class="sr-only" data-action="handleImageUpload" data-event="change" data-pass="element">
                                 <label for="ticketFileCamera" class="cursor-pointer flex flex-col items-center space-y-2">
-                                    <div class="bg-amber-600 text-white p-3 rounded-full text-lg shadow-sm"><i class="fa-solid fa-camera"></i></div>
+                                    <div class="bg-amber-600 text-white p-3 rounded-full text-lg shadow-sm"><i class="fa-solid fa-camera" aria-hidden="true"></i></div>
                                     <span class="text-xs font-bold text-slate-800" data-i18n="btn_camera">تصوير بالكاميرا مباشرة</span>
                                 </label>
                             </div>
 
-                            <div class="border-2 border-dashed border-indigo-300 rounded-2xl p-4 text-center hover:border-indigo-500 transition bg-indigo-50/20">
-                                <input type="file" id="ticketFileGallery" accept="image/*" class="hidden" onchange="handleImageUpload(this)">
+                            <div class="attachment-control border-2 border-dashed border-indigo-300 rounded-2xl p-4 text-center hover:border-indigo-500 transition bg-indigo-50/20">
+                                <input type="file" id="ticketFileGallery" accept="image/jpeg,image/png,image/webp" class="sr-only" data-action="handleImageUpload" data-event="change" data-pass="element">
                                 <label for="ticketFileGallery" class="cursor-pointer flex flex-col items-center space-y-2">
-                                    <div class="bg-indigo-600 text-white p-3 rounded-full text-lg shadow-sm"><i class="fa-solid fa-image"></i></div>
+                                    <div class="bg-indigo-600 text-white p-3 rounded-full text-lg shadow-sm"><i class="fa-solid fa-image" aria-hidden="true"></i></div>
                                     <span class="text-xs font-bold text-slate-800" data-i18n="btn_gallery">رفع صورة من المعرض</span>
                                 </label>
                             </div>
@@ -235,46 +246,46 @@
 
                         <div id="imagePreviewContainer" class="mt-4 hidden text-center">
                             <div class="relative inline-block">
-                                <img id="imagePreview" src="" alt="معاينة" class="h-32 rounded-xl object-cover border shadow-md">
-                                <button type="button" onclick="clearImage()" class="absolute -top-2 -right-2 bg-rose-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs shadow"><i class="fa-solid fa-xmark"></i></button>
+                                <img id="imagePreview" alt="معاينة الصورة المرفقة" data-i18n-alt="attachment_preview" class="h-32 rounded-xl object-cover border shadow-md">
+                                <button type="button" aria-label="إزالة الصورة" data-i18n-label="clear_attachment" data-action="clearImage" class="absolute -top-2 -right-2 bg-rose-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs shadow"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                             </div>
                         </div>
-                    </div>
+                    </fieldset>
 
                     <!-- Region & School Selection -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="label_select_region">اختر المنطقة:</label>
-                            <select id="selectRegion" onchange="updateSchoolsDropdown()" required class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-600">
-                                <option value="">-- اختر المنطقة --</option>
+                            <label for="selectRegion" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="label_select_region">اختر المنطقة:</label>
+                            <select id="selectRegion" data-action="updateSchoolsDropdown" data-event="change" required class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                                <option value="" data-english="Select a region">-- اختر المنطقة --</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="label_select_school">اختر المدرسة والرمز:</label>
+                            <label for="selectSchool" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="label_select_school">اختر المدرسة والرمز:</label>
                             <select id="selectSchool" required class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-600">
-                                <option value="">-- اختر المدرسة أولاً --</option>
+                                <option value="" data-english="Select a school">-- اختر المدرسة أولاً --</option>
                             </select>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="label_device_type">نوع العطل / الجهاز</label>
+                            <label for="deviceType" class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="label_device_type">نوع العطل / الجهاز</label>
                             <select id="deviceType" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-600">
-                                <option value="شبكة وإنترنت">شبكة وإنترنت (Network/Internet)</option>
-                                <option value="جهاز حاسب آلي (كمبيوتر)">جهاز حاسب آلي (PC/Computer)</option>
-                                <option value="طابعة وأجهزة نسخ">طابعة وأجهزة نسخ (Printer/Copier)</option>
-                                <option value="أخرى / شاشات تفاعلية">أخرى / شاشات تفاعلية (Interactive Screens)</option>
+                                <option value="شبكة وإنترنت" data-english="Network / Internet">شبكة وإنترنت (Network/Internet)</option>
+                                <option value="جهاز حاسب آلي (كمبيوتر)" data-english="Computer">جهاز حاسب آلي (PC/Computer)</option>
+                                <option value="طابعة وأجهزة نسخ" data-english="Printer / Copier">طابعة وأجهزة نسخ (Printer/Copier)</option>
+                                <option value="أخرى / شاشات تفاعلية" data-english="Interactive screens / Other">أخرى / شاشات تفاعلية (Interactive Screens)</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="label_reporter_name">اسم المُبلغ (المشرف/المنسق/المفتش)</label>
-                            <input type="text" id="supervisorName" required placeholder="أدخل اسمك" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                            <label for="supervisorName" class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="label_reporter_name">اسم المُبلغ (المشرف/المنسق/المفتش)</label>
+                            <input type="text" id="supervisorName" required placeholder="أدخل اسمك" data-english-placeholder="Enter your name" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-600">
                         </div>
                     </div>
 
                     <button type="submit" id="btn-submit-ticket" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-3.5 rounded-xl transition shadow-md flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-paper-plane"></i> <span data-i18n="btn_send_ticket">إرسال التكت لفني المنطقة مع فحص التكرار</span>
+                        <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> <span data-i18n="btn_send_ticket">إرسال التكت لفني المنطقة مع فحص التكرار</span>
                     </button>
                 </form>
             </section>
@@ -284,7 +295,7 @@
                 <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-center gap-4">
                     <div>
                         <h2 class="text-xl font-black text-slate-800 flex items-center gap-2">
-                            <i class="fa-solid fa-user-check text-indigo-600"></i>
+                            <i class="fa-solid fa-user-check text-indigo-600" aria-hidden="true"></i>
                             <span data-i18n="supervisor_tab_title">بوابة المشرف والمنسق (اعتماد وتوزيع البلاغات)</span>
                         </h2>
                         <p class="text-xs text-slate-500 font-semibold" data-i18n="supervisor_tab_sub">مراجعة تقارير الفنيين الميدانية، اعتماد الإنجاز المرحلي أو إعادة التكت للفني</p>
@@ -298,7 +309,7 @@
                 <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-center gap-4">
                     <div>
                         <h2 class="text-xl font-black text-slate-800 flex items-center gap-2">
-                            <i class="fa-solid fa-clipboard-check text-indigo-600"></i>
+                            <i class="fa-solid fa-clipboard-check text-indigo-600" aria-hidden="true"></i>
                             <span data-i18n="inspector_tab_title">بوابة المفتش العام (المراجعة النهائية والإغلاق)</span>
                         </h2>
                         <p class="text-xs text-slate-500 font-semibold" data-i18n="inspector_tab_sub">الموافقة النهائية لإغلاق التكّتات بعد مراجعة تقارير الفني والمشرف</p>
@@ -313,73 +324,73 @@
                     <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-6">
                         <div>
                             <h2 class="text-xl font-black text-slate-800 flex items-center gap-2">
-                                <i class="fa-solid fa-users-gear text-indigo-600"></i>
+                                <i class="fa-solid fa-users-gear text-indigo-600" aria-hidden="true"></i>
                                 <span data-i18n="users_tab_title">إدارة حسابات النظام والصلاحيات المؤسسية</span>
                             </h2>
                             <p class="text-xs text-slate-500 font-semibold" data-i18n="users_tab_sub">إضافة وتعطيل وإدارة المستخدمين وفق مصفوفة RBAC ذات الـ 7 أدوار</p>
                         </div>
                     </div>
 
-                    <form onsubmit="handleCreateUser(event)" class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4 mb-8">
+                    <form method="post" data-action="handleCreateUser" data-event="submit" data-pass="event" class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4 mb-8">
                         <h3 class="font-bold text-slate-800 text-xs flex items-center gap-1">
-                            <i class="fa-solid fa-user-plus text-indigo-600"></i> إضافة حساب مستخدم جديد:
+                            <i class="fa-solid fa-user-plus text-indigo-600" aria-hidden="true"></i> <span data-english="Create an employee account">إضافة حساب مستخدم جديد:</span>
                         </h3>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-700 mb-1">اسم المستخدم (Username)</label>
-                                <input type="text" id="newUsername" required placeholder="مثال: tech_dammam2" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                                <label for="newUsername" class="block text-[11px] font-bold text-slate-700 mb-1" data-english="Username">اسم المستخدم (Username)</label>
+                                <input type="text" id="newUsername" required autocapitalize="none" spellcheck="false" dir="ltr" placeholder="مثال: tech_dammam2" data-english-placeholder="Example: tech_east" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-600">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-700 mb-1">كلمة المرور (Password)</label>
-                                <input type="password" id="newPass" required placeholder="••••••••" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                                <label for="newPass" class="block text-[11px] font-bold text-slate-700 mb-1" data-english="Password">كلمة المرور (Password)</label>
+                                <input type="password" id="newPass" required autocomplete="new-password" placeholder="••••••••" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-600">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-700 mb-1">الاسم الكامل (Display Name)</label>
-                                <input type="text" id="newName" required placeholder="مثال: م. خالد الغامدي" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                                <label for="newName" class="block text-[11px] font-bold text-slate-700 mb-1" data-english="Display name">الاسم الكامل (Display Name)</label>
+                                <input type="text" id="newName" required placeholder="مثال: م. خالد الغامدي" data-english-placeholder="Example: Sam Lee" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-600">
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-700 mb-1">الدور الوظيفي (RBAC Role)</label>
+                                <label for="newRole" class="block text-[11px] font-bold text-slate-700 mb-1" data-english="Role">الدور الوظيفي (RBAC Role)</label>
                                 <select id="newRole" required class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-600">
-                                    <option value="tech">فني ميداني (Technician)</option>
-                                    <option value="supervisor">مشرف صيانة (Supervisor)</option>
-                                    <option value="inspector">مفتش عام (General Inspector)</option>
-                                    <option value="coordinator">منسق عمليات (Coordinator)</option>
-                                    <option value="ops_mgr">مدير التشغيل (Operations Manager)</option>
-                                    <option value="auditor">مراقب / قارئ (Read Only Auditor)</option>
-                                    <option value="admin">مدير النظام (System Admin)</option>
+                                    <option value="tech" data-english="Field technician">فني ميداني (Technician)</option>
+                                    <option value="supervisor" data-english="Maintenance supervisor">مشرف صيانة (Supervisor)</option>
+                                    <option value="inspector" data-english="General inspector">مفتش عام (General Inspector)</option>
+                                    <option value="coordinator" data-english="Operations coordinator">منسق عمليات (Coordinator)</option>
+                                    <option value="ops_mgr" data-english="Operations manager">مدير التشغيل (Operations Manager)</option>
+                                    <option value="auditor" data-english="Read-only auditor">مراقب / قارئ (Read Only Auditor)</option>
+                                    <option value="admin" data-english="Administrator">مدير النظام (System Admin)</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-700 mb-1">نطاق المناطق المسموح بها</label>
+                                <label for="newRegion" class="block text-[11px] font-bold text-slate-700 mb-1" data-english="Region access">نطاق المناطق المسموح بها</label>
                                 <select id="newRegion" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-600">
-                                    <option value="ALL">جميع المناطق (صلاحية كاملة)</option>
-                                    <option value="DAMMAM">الدمام (DAMMAM)</option>
-                                    <option value="QATAIF">القطيف (QATAIF)</option>
-                                    <option value="RAS TANURA">رأس تنورة (RAS TANURA)</option>
-                                    <option value="SAFWA">صفوى (SAFWA)</option>
-                                    <option value="SAIHAT">سيهات (SAIHAT)</option>
-                                    <option value="ANK">عنك (ANK)</option>
+                                    <option value="ALL" data-english="All authorized regions">جميع المناطق (صلاحية كاملة)</option>
+                                    <option value="DAMMAM" data-english="Dammam">الدمام (DAMMAM)</option>
+                                    <option value="QATAIF" data-english="Qatif">القطيف (QATAIF)</option>
+                                    <option value="RAS TANURA" data-english="Ras Tanura">رأس تنورة (RAS TANURA)</option>
+                                    <option value="SAFWA" data-english="Safwa">صفوى (SAFWA)</option>
+                                    <option value="SAIHAT" data-english="Saihat">سيهات (SAIHAT)</option>
+                                    <option value="ANK" data-english="Anak">عنك (ANK)</option>
                                 </select>
                             </div>
                         </div>
 
                         <button type="submit" class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition shadow-sm flex items-center gap-1.5">
-                            <i class="fa-solid fa-plus"></i> إنشاء الحساب وتفعيل الصلاحيات
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i> <span data-english="Create account">إنشاء الحساب وتفعيل الصلاحيات</span>
                         </button>
                     </form>
 
-                    <div class="overflow-x-auto">
+                    <div class="overflow-x-auto" tabindex="0" role="region" aria-label="جدول البيانات" data-i18n-label="data_table">
                         <table class="w-full text-right border-collapse">
                             <thead>
                                 <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase">
-                                    <th class="p-3">اسم المستخدم</th>
-                                    <th class="p-3">الاسم الكامل</th>
-                                    <th class="p-3">الدور الوظيفي</th>
-                                    <th class="p-3">نطاق المناطق</th>
-                                    <th class="p-3">الإجراء</th>
+                                    <th scope="col" class="p-3" data-english="Username">اسم المستخدم</th>
+                                    <th scope="col" class="p-3" data-english="Display name">الاسم الكامل</th>
+                                    <th scope="col" class="p-3" data-english="Role">الدور الوظيفي</th>
+                                    <th scope="col" class="p-3" data-english="Region access">نطاق المناطق</th>
+                                    <th scope="col" class="p-3" data-english="Actions">الإجراء</th>
                                 </tr>
                             </thead>
                             <tbody id="users-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
@@ -394,22 +405,22 @@
                     <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-6">
                         <div>
                             <h2 class="text-xl font-black text-slate-800 flex items-center gap-2">
-                                <i class="fa-solid fa-shield-virus text-indigo-600"></i>
+                                <i class="fa-solid fa-shield-virus text-indigo-600" aria-hidden="true"></i>
                                 <span data-i18n="audit_tab_title">سجل التدقيق الأمني والعمليات (Audit Log)</span>
                             </h2>
-                            <p class="text-xs text-slate-500 font-semibold" data-i18n="audit_tab_sub">سجل غير قابل للتعديل يوثق جميع الأحداث، التغييرات، والوصول للنظام</p>
+                            <p class="text-xs text-slate-500 font-semibold" data-i18n="audit_tab_sub">سجل خادمي يوثق الأحداث والتغييرات والوصول، بصلاحيات عرض محددة</p>
                         </div>
                     </div>
 
-                    <div class="overflow-x-auto">
+                    <div class="overflow-x-auto" tabindex="0" role="region" aria-label="جدول البيانات" data-i18n-label="data_table">
                         <table class="w-full text-right border-collapse">
                             <thead>
                                 <tr class="bg-slate-100 text-slate-600 text-[11px] font-bold uppercase">
-                                    <th class="p-3">التاريخ والوقت</th>
-                                    <th class="p-3">المستخدم</th>
-                                    <th class="p-3">نوع الحدث</th>
-                                    <th class="p-3">أمر العمل المتأثر</th>
-                                    <th class="p-3">تفاصيل الإجراء</th>
+                                    <th scope="col" class="p-3" data-english="Timestamp">التاريخ والوقت</th>
+                                    <th scope="col" class="p-3" data-english="User">المستخدم</th>
+                                    <th scope="col" class="p-3" data-english="Event type">نوع الحدث</th>
+                                    <th scope="col" class="p-3" data-english="Related work order">أمر العمل المتأثر</th>
+                                    <th scope="col" class="p-3" data-english="Details">تفاصيل الإجراء</th>
                                 </tr>
                             </thead>
                             <tbody id="audit-table-body" class="divide-y divide-slate-100 text-xs font-mono"></tbody>
@@ -424,7 +435,7 @@
                     <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-100 pb-4 gap-4">
                         <div>
                             <h2 class="text-xl font-black text-slate-800 flex items-center gap-2">
-                                <i class="fa-solid fa-building-columns text-indigo-600"></i>
+                                <i class="fa-solid fa-building-columns text-indigo-600" aria-hidden="true"></i>
                                 <span data-i18n="schools_tab_title">قاعدة بيانات وإدارة المدارس والمناطق</span>
                             </h2>
                             <p class="text-xs text-slate-500 font-semibold" data-i18n="schools_tab_sub">استعراض وإدارة المدارس والرموز الرسمية الموزعة على القطاعات الميدانية</p>
@@ -433,13 +444,13 @@
 
                     <!-- Admin Form: Add New Region -->
                     <div id="admin-add-region-container" class="hidden bg-slate-50 p-4 rounded-2xl border border-slate-200">
-                        <form onsubmit="handleAddNewRegion(event)" class="flex flex-col sm:flex-row gap-3 items-end">
+                        <form method="post" data-action="handleAddNewRegion" data-event="submit" data-pass="event" class="flex flex-col sm:flex-row gap-3 items-end">
                             <div class="flex-grow w-full">
-                                <label class="block text-xs font-bold text-slate-700 mb-1"><i class="fa-solid fa-map-location-dot text-indigo-600 ml-1"></i> اسم المنطقة / القطاع الجديد (رمز إنجليزي أو عربي):</label>
-                                <input type="text" id="newRegionNameInput" required placeholder="مثال: KHOBAR أو الخبر" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                                <label for="newRegionNameInput" class="block text-xs font-bold text-slate-700 mb-1"><i class="fa-solid fa-map-location-dot text-indigo-600 ml-1" aria-hidden="true"></i> <span data-english="Region or sector name (Arabic or English)">اسم المنطقة / القطاع الجديد (رمز إنجليزي أو عربي):</span></label>
+                                <input type="text" id="newRegionNameInput" required placeholder="مثال: KHOBAR أو الخبر" data-english-placeholder="Example: East sector" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-600">
                             </div>
                             <button type="submit" class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-5 py-2 rounded-xl text-xs transition shadow-sm whitespace-nowrap flex items-center gap-1">
-                                <i class="fa-solid fa-plus"></i> إضافة منطقة جديدة
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i> <span data-english="Add region">إضافة منطقة جديدة</span>
                             </button>
                         </form>
                     </div>
@@ -453,15 +464,15 @@
                 <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-center gap-4">
                     <div>
                         <h2 class="text-xl font-black text-slate-800 flex items-center gap-2">
-                            <i class="fa-solid fa-helmet-safety text-indigo-600"></i>
+                            <i class="fa-solid fa-helmet-safety text-indigo-600" aria-hidden="true"></i>
                             <span data-i18n="tech_tab_title">بوابة التنفيذ الميداني للفنيين</span>
                         </h2>
                         <p class="text-xs text-slate-500 font-semibold" data-i18n="tech_tab_sub">تصفح بلاغات المنطقة المتوجه إليها، معالجة الأعطال، رفع الصور، وتسجيل تقارير الإنجاز</p>
                     </div>
                     <div class="flex items-center space-x-3 space-x-reverse w-full md:w-auto">
-                        <label class="text-xs font-bold text-slate-700 whitespace-nowrap" data-i18n="label_heading_to">المنطقة المتوجه لها:</label>
-                        <select id="techRegionFilter" onchange="renderTechTickets()" class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs font-bold text-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-600 w-full md:w-60">
-                            <option value="all">جميع المناطق (شامل الميدان)</option>
+                        <label for="techRegionFilter" class="text-xs font-bold text-slate-700 whitespace-nowrap" data-i18n="label_heading_to">المنطقة المتوجه لها:</label>
+                        <select id="techRegionFilter" data-action="renderTechTickets" data-event="change" class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs font-bold text-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-600 w-full md:w-60">
+                            <option value="all" data-english="All authorized regions">جميع المناطق (شامل الميدان)</option>
                         </select>
                     </div>
                 </div>
@@ -471,1240 +482,27 @@
 
         </main>
 
-        <!-- Image Modal -->
-        <div id="imageModal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4" onclick="closeImageModal()">
-            <img id="modalImg" src="" class="max-w-full max-h-[90vh] rounded-2xl shadow-2xl">
-        </div>
+        <dialog id="imageModal" aria-labelledby="image-dialog-heading" class="portal-dialog image-dialog">
+            <div class="dialog-toolbar">
+                <h2 id="image-dialog-heading" data-i18n="attachment_preview">معاينة الصورة المرفقة</h2>
+                <button type="button" id="imageModalClose" class="language-button" data-action="closeImageModal" autofocus>
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i> <span data-i18n="close_dialog">إغلاق</span>
+                </button>
+            </div>
+            <img id="modalImg" alt="الصورة المرفقة بالبلاغ" data-i18n-alt="attachment_preview">
+        </dialog>
+        <dialog id="assignment-dialog" class="portal-dialog" aria-labelledby="assignment-title"></dialog>
+        <dialog id="user-edit-dialog" class="portal-dialog" aria-labelledby="user-edit-title"></dialog>
+        <dialog id="account-dialog" class="portal-dialog account-dialog" aria-label="أمان الحساب" data-i18n-label="account_security"></dialog>
 
         <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs font-semibold text-slate-500 mt-auto">
-            SiyanaTech Enterprise - جميع الحقوق محفوظة © 2026 | Enterprise Grade System
+            <span data-i18n="portal_footer">SiyanaTech Enterprise — جميع الحقوق محفوظة © 2026 | Enterprise Grade System</span>
+            <button type="button" id="install-portal-app" class="language-button" hidden>
+                <i class="fa-solid fa-download" aria-hidden="true"></i> <span data-i18n="pwa_install">تثبيت البوابة</span>
+            </button>
+            <span id="install-status-app" role="status"></span>
         </footer>
     </div>
 
-    <!-- JavaScript Application Core Logic -->
-    <script>
-        // OWASP Level 2 Sanitization Helper (XSS Protection)
-        function escapeHTML(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
-        // i18n Translation Dictionary
-        const translations = {
-            ar: {
-                app_title: "SiyanaTech Enterprise",
-                login_sub: "نظام إدارة الصيانة والأعمال الميدانية المؤسسي",
-                label_username: "اسم المستخدم",
-                label_password: "كلمة المرور",
-                btn_login: "تسجيل الدخول",
-                btn_logout: "خروج",
-                demo_accounts_title: "الحسابات المؤسسية المتاحة:",
-                stat_total: "إجمالي أمور العمل",
-                stat_pending: "قيد المعالجة الميدانية",
-                stat_review: "بانتظار الاعتماد والمراجعة",
-                stat_closed: "مغلق ومعتمد نهائياً",
-                table_title: "سجل التذاكر وأوامر العمل الميدانية",
-                btn_export: "تصدير تقرير Excel",
-                btn_refresh: "تحديث",
-                th_order_no: "رقم أمر العمل",
-                th_image: "صورة التكت",
-                th_region: "المنطقة",
-                th_school: "المدرسة والرمز",
-                th_device: "نوع العطل",
-                th_sla: "مستوى SLA",
-                th_status: "الحالة",
-                th_date: "التاريخ",
-                tab_upload_title: "إنشاء ورفع أمر عمل جديد",
-                tab_upload_sub: "أدخل بيانات البلاغ بدقة مع ربطه بالمنطقة، المدرسة، والأولوية الزمنية SLA",
-                label_order_number: "رقم أمر العمل (Work Order No):",
-                label_sla_level: "مستوى الأولوية والمهلة (SLA):",
-                label_attach_image: "إرفاق صورة التكت الميداني:",
-                btn_camera: "تصوير بالكاميرا مباشرة",
-                btn_gallery: "رفع صورة من المعرض",
-                label_select_region: "اختر المنطقة:",
-                label_select_school: "اختر المدرسة والرمز:",
-                label_device_type: "نوع العطل / الجهاز",
-                label_reporter_name: "اسم المُبلغ (المشرف/المنسق/المفتش)",
-                btn_send_ticket: "إرسال التكت لفني المنطقة مع فحص التكرار",
-                supervisor_tab_title: "بوابة المشرف والمنسق (اعتماد وتوزيع البلاغات)",
-                supervisor_tab_sub: "مراجعة تقارير الفنيين الميدانية، اعتماد الإنجاز المرحلي أو إعادة التكت للفني",
-                inspector_tab_title: "بوابة المفتش العام (المراجعة النهائية والإغلاق)",
-                inspector_tab_sub: "الموافقة النهائية لإغلاق التكّتات بعد مراجعة تقارير الفني والمشرف",
-                users_tab_title: "إدارة حسابات النظام والصلاحيات المؤسسية",
-                users_tab_sub: "إضافة وتعطيل وإدارة المستخدمين وفق مصفوفة RBAC ذات الـ 7 أدوار",
-                audit_tab_title: "سجل التدقيق الأمني والعمليات (Audit Log)",
-                audit_tab_sub: "سجل غير قابل للتعديل يوثق جميع الأحداث، التغييرات، والوصول للنظام",
-                schools_tab_title: "قاعدة بيانات وإدارة المدارس والمناطق",
-                schools_tab_sub: "استعراض وإدارة المدارس والرموز الرسمية الموزعة على القطاعات الميدانية",
-                tech_tab_title: "بوابة التنفيذ الميداني للفنيين",
-                tech_tab_sub: "تصفح بلاغات المنطقة المتوجه إليها، معالجة الأعطال، رفع الصور، وتسجيل تقارير الإنجاز",
-                label_heading_to: "المنطقة المتوجه لها:"
-            },
-            en: {
-                app_title: "SiyanaTech Enterprise",
-                login_sub: "Enterprise Field Maintenance & Operations Management",
-                label_username: "Username",
-                label_password: "Password",
-                btn_login: "Login System",
-                btn_logout: "Logout",
-                demo_accounts_title: "Available Enterprise Accounts:",
-                stat_total: "Total Work Orders",
-                stat_pending: "Field In-Progress",
-                stat_review: "Awaiting Approval",
-                stat_closed: "Closed & Approved",
-                table_title: "Field Work Orders Log",
-                btn_export: "Export Excel Report",
-                btn_refresh: "Refresh Data",
-                th_order_no: "Work Order No",
-                th_image: "Ticket Image",
-                th_region: "Region",
-                th_school: "School & Code",
-                th_device: "Device Issue",
-                th_sla: "SLA Level",
-                th_status: "Status",
-                th_date: "Created Date",
-                tab_upload_title: "Create New Work Order",
-                tab_upload_sub: "Enter ticket data accurately linked with region, school, and SLA priority",
-                label_order_number: "Main Work Order Number:",
-                label_sla_level: "Priority & SLA المهلة:",
-                label_attach_image: "Attach Field Ticket Image:",
-                btn_camera: "Capture via Camera",
-                btn_gallery: "Upload from Gallery",
-                label_select_region: "Select Region:",
-                label_select_school: "Select School & Code:",
-                label_device_type: "Device / Issue Category",
-                label_reporter_name: "Reporter Name (Supervisor/Inspector/Coordinator)",
-                btn_send_ticket: "Submit Work Order with Duplicate Check",
-                supervisor_tab_title: "Supervisor & Coordinator Portal",
-                supervisor_tab_sub: "Review field technician reports, approve progress or reject back to tech",
-                inspector_tab_title: "General Inspector Portal (Final Closure)",
-                inspector_tab_sub: "Final review & official closure after supervisor verification",
-                users_tab_title: "User Management & RBAC Permissions",
-                users_tab_sub: "Create and manage system accounts based on 7 RBAC roles",
-                audit_tab_title: "Immutable Security & Operational Audit Log",
-                audit_tab_sub: "Unalterable audit log capturing all logins, changes, and operations",
-                schools_tab_title: "Schools & Regions Management Database",
-                schools_tab_sub: "View and manage official school codes distributed across sectors",
-                tech_tab_title: "Field Technician Execution Portal",
-                tech_tab_sub: "View sector tickets, execute repairs, upload proof photos, and submit reports",
-                label_heading_to: "Heading to Sector:"
-            }
-        };
-
-        let currentLang = 'ar';
-
-        function toggleLanguage() {
-            currentLang = (currentLang === 'ar') ? 'en' : 'ar';
-            document.getElementById('lang-btn-text').textContent = currentLang === 'ar' ? 'English' : 'عربي';
-            document.getElementById('html-root').dir = currentLang === 'ar' ? 'rtl' : 'ltr';
-            document.getElementById('html-root').lang = currentLang;
-
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const key = el.getAttribute('data-i18n');
-                if (translations[currentLang][key]) {
-                    el.textContent = translations[currentLang][key];
-                }
-            });
-
-            loadData();
-            if (currentUser && currentUser.role === 'admin') renderUsersList();
-            if (currentUser && ['admin', 'ops_mgr', 'auditor'].includes(currentUser.role)) renderAuditLogs();
-        }
-
-        // 7 RBAC Users Setup
-        const defaultUsers = [
-            { username: "admin", pass: "123", role: "admin", name: "مدير النظام (System Admin)" },
-            { username: "ops_mgr", pass: "123", role: "ops_mgr", name: "مدير التشغيل (Operations Mgr)" },
-            { username: "inspector", pass: "123", role: "inspector", name: "المفتش العام (General Inspector)" },
-            { username: "supervisor", pass: "123", role: "supervisor", name: "مشرف الصيانة (Supervisor)" },
-            { username: "coordinator", pass: "123", role: "coordinator", name: "منسق العمليات (Coordinator)" },
-            { username: "tech", pass: "123", role: "tech", region: "ALL", name: "الفني الميداني (Field Tech)" },
-            { username: "auditor", pass: "123", role: "auditor", name: "مراقب جودة/تدقيق (Auditor)" }
-        ];
-
-        let currentUser = null;
-
-        const excelSchoolsData = {
-            "DAMMAM": [
-                "ابو عبيدة بن الجراح المتوسطة بالدمام [DMBE04]",
-                "سناء الجعفري الثانوية بالدمام [DMGS10]",
-                "الملك عبدالله الثانوية بالدمام [DMBS01]",
-                "المعتصم بالله المتوسطة بالدمام [DMBI01]",
-                "مجمع الأمير سعود بن نايف التعليمي [DMBI02]",
-                "فلسطين الابتدائية بالدمام [DMBE02]",
-                "فهد بن سلمان الابتدائيه بالدمام [DMBE06]",
-                "مجمع الأميرمحمد بن فهد للبنات بالدمام [DMGI35]",
-                "سعود بن جلوى المتوسطة بالدمام [DMBI03]",
-                "الأمير سعود بن نايف الابتدائية بالدمام [DMBE05]",
-                "فيصل بن فهد الابتدائية للبنات بالدمام [DMGE55]",
-                "الابتدائية الرابعة والعشرون بالدمام [DMGE24]",
-                "المتوسطة الثانية عشر بالدمام [DMGI12]",
-                "القادسية الابتدائية بالدمام [DMBE01]",
-                "الابتدائية الخامسة بالدمام [DMGE05]",
-                "الابتدائية العاشرة بالدمام [DMGE10]",
-                "المتوسطة الاولى بالدمام [DMGI01]",
-                "الفاروق الابتدائية بالدمام [DMBE03]",
-                "المتوسطة الثالثة بالدمام [DMGI03]"
-            ],
-            "QATAIF": [
-                "الشاطىء الابتدائية بالقطيف [QTBE01*]",
-                "جعفر بن أبي طالب الابتدائية بالقطيف [QTBE02]",
-                "الابتدائية الرابعة بالقطيف [QTGE04]",
-                "القطيف المتوسطة [QTBI01]",
-                "سعد بن عباده المتوسطة بالقطيف [QTBI02]",
-                "الثانوية الرابعة بالقطيف [QTGS04]",
-                "الإبتدائية السابعة بالقطيف [QTGE07]",
-                "المتوسطة الخامسة بالقطيف [QTGI05]"
-            ],
-            "RAS TANURA": [
-                "العلاء بن الحضرمي الابتدائية برأس تنورة [RHBE01]",
-                "أبودجانة الابتدائية برأس تنورة [RHBE03]",
-                "الابتدائية الثانية برأس تنورة [RHGE02]",
-                "رأس تنورة المتوسطة [RHBI01]",
-                "حمزه بن عبدالمطلب الابتدائية برأس تنورة [RHBE02]",
-                "الإمام مالك المتوسطة برأس تنورة [RHBI02]",
-                "المتوسطة الاولى برأس تنورة [RHGI01]",
-                "الابتدائية الاولى برأس تنورة [RHGE01]"
-            ],
-            "SAFWA": [
-                "علي بن ابي طالب الابتدائية بصفوى [SFBE03]",
-                "الهدى المتوسطة بصفوى [SFBI02]",
-                "المتوسطة الرابعة بصفوى [SFGI04]",
-                "ضرار بن الازور الابتدائيه [SFBE02]",
-                "الابتدائية الثانية بصفوى [SFGE02]",
-                "صفوى المتوسطة [SFBI01]",
-                "المتوسطة الاولى بصفوى [SFGI01]",
-                "الابتدائية الاولى بصفوى [SFGE01]"
-            ],
-            "SAIHAT": [
-                "السلام الابتدائية بسيهات [SHBE02]",
-                "إبن خلدون الابتدائية بسيهات [SHBE01]",
-                "الابتدائية السادسة بسيهات [SHGE06]",
-                "المتوسطة الاولى بسيهات [SHGI01]",
-                "الابتدائية الاولى بسيهات [SHGE01]",
-                "سيهات المتوسطة [SHBI01]"
-            ],
-            "ANK": [
-                "مجمع الامير جلوى بن عبدالعزيز بعنك [AKGE03]"
-            ]
-        };
-
-        const defaultTickets = [
-            {
-                id: "ORD-2026-9021",
-                region: "DAMMAM",
-                school: "الملك عبدالله الثانوية بالدمام [DMBS01]",
-                device: "شبكة وإنترنت",
-                supervisor: "حسن المشرف",
-                sla: "Medium",
-                details: "فحص وتوصيل كوابل الشبكة الرئيسية",
-                image: "",
-                techComment: "تم استبدال الكيبل التالف وإعادة اختبار الاتصال بنجاح",
-                techImage: "",
-                completedBy: "الفني الميداني (أحمد)",
-                status: "بانتظار مراجعة المشرف",
-                date: "2026-11-04 09:30"
-            }
-        ];
-
-        let base64ImageTemp = "";
-        let techBase64Temp = {};
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            let bgCol = 'bg-emerald-600';
-            if (type === 'error') bgCol = 'bg-rose-600';
-            if (type === 'info') bgCol = 'bg-indigo-700';
-
-            toast.className = `toast-notification ${bgCol} text-white px-5 py-3.5 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2 pointer-events-auto`;
-            toast.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${escapeHTML(message)}`;
-            container.appendChild(toast);
-
-            setTimeout(() => { toast.remove(); }, 3500);
-        }
-
-        // Immutable Audit Logging Mechanism
-        function logAuditEvent(eventType, orderId, details) {
-            let logs = JSON.parse(localStorage.getItem('siyana_audit_logs_v10') || '[]');
-            const now = new Date();
-            const dateStr = now.toISOString().slice(0, 10) + ' ' + now.toTimeString().slice(0, 8);
-            
-            logs.unshift({
-                timestamp: dateStr,
-                username: currentUser ? currentUser.username : 'SYSTEM',
-                role: currentUser ? currentUser.role : 'SYSTEM',
-                eventType: escapeHTML(eventType),
-                orderId: escapeHTML(orderId || '-'),
-                details: escapeHTML(details)
-            });
-
-            localStorage.setItem('siyana_audit_logs_v10', JSON.stringify(logs));
-        }
-
-        function getUsers() {
-            let stored = localStorage.getItem('siyana_users_v10');
-            if (!stored) {
-                localStorage.setItem('siyana_users_v10', JSON.stringify(defaultUsers));
-                return defaultUsers;
-            }
-            return JSON.parse(stored);
-        }
-
-        function saveUsers(users) {
-            localStorage.setItem('siyana_users_v10', JSON.stringify(users));
-        }
-
-        function getRegions() {
-            let stored = localStorage.getItem('siyana_tech_excel_db_v10');
-            if (!stored) {
-                localStorage.setItem('siyana_tech_excel_db_v10', JSON.stringify(excelSchoolsData));
-                return excelSchoolsData;
-            }
-            return JSON.parse(stored);
-        }
-
-        function saveRegions(regions) {
-            localStorage.setItem('siyana_tech_excel_db_v10', JSON.stringify(regions));
-            // Refresh dynamic dropdowns across the system
-            initRegionDropdowns();
-            initTechRegionFilter();
-            renderExcelDatabaseView();
-        }
-
-        function getTickets() {
-            let stored = localStorage.getItem('siyana_tech_tickets_v10');
-            if (!stored) {
-                localStorage.setItem('siyana_tech_tickets_v10', JSON.stringify(defaultTickets));
-                return defaultTickets;
-            }
-            return JSON.parse(stored);
-        }
-
-        function saveTickets(tickets) {
-            localStorage.setItem('siyana_tech_tickets_v10', JSON.stringify(tickets));
-        }
-
-        function handleLogin(e) {
-            e.preventDefault();
-            let u = document.getElementById('login-user').value.trim();
-            let p = document.getElementById('login-pass').value.trim();
-
-            let users = getUsers();
-            let found = users.find(user => user.username === u && user.pass === p);
-            if (found) {
-                currentUser = found;
-                sessionStorage.setItem('siyana_current_user', JSON.stringify(found));
-                logAuditEvent('LOGIN_SUCCESS', '-', `تسجيل دخول ناجح بدور: ${found.role}`);
-                initApp();
-                showToast(`مرحباً بك ${found.name}`, 'info');
-            } else {
-                logAuditEvent('LOGIN_FAILED', '-', `محاولة دخول فاشلة للمستخدم: ${u}`);
-                showToast('اسم المستخدم أو كلمة المرور غير صحيحة!', 'error');
-            }
-        }
-
-        function logout() {
-            if (currentUser) {
-                logAuditEvent('LOGOUT', '-', 'تسجيل الخروج من النظام');
-            }
-            sessionStorage.removeItem('siyana_current_user');
-            currentUser = null;
-            document.getElementById('app-wrapper').classList.add('hidden');
-            document.getElementById('login-screen').classList.remove('hidden');
-            document.getElementById('login-user').value = '';
-            document.getElementById('login-pass').value = '';
-            showToast('تم تسجيل الخروج بنجاح', 'info');
-        }
-
-        function initApp() {
-            let storedUser = sessionStorage.getItem('siyana_current_user');
-            if (!storedUser) return;
-            currentUser = JSON.parse(storedUser);
-
-            document.getElementById('login-screen').classList.add('hidden');
-            document.getElementById('app-wrapper').classList.remove('hidden');
-            document.getElementById('user-role-badge').textContent = `${currentUser.name} (${getRoleTitle(currentUser.role)})`;
-
-            setupNavigation();
-            initRegionDropdowns();
-            if (currentUser.role === 'admin') renderUsersList();
-            if (['admin', 'ops_mgr', 'auditor'].includes(currentUser.role)) renderAuditLogs();
-        }
-
-        function getRoleTitle(role) {
-            if (role === 'admin') return 'مدير النظام (Admin)';
-            if (role === 'ops_mgr') return 'مدير التشغيل (Ops Manager)';
-            if (role === 'inspector') return 'المفتش العام (General Inspector)';
-            if (role === 'supervisor') return 'مشرف الصيانة (Supervisor)';
-            if (role === 'coordinator') return 'منسق العمليات (Coordinator)';
-            if (role === 'tech') return 'الفني الميداني (Field Tech)';
-            if (role === 'auditor') return 'مراقب/تدقيق (Auditor)';
-            return '';
-        }
-
-        function setupNavigation() {
-            let navContainer = document.getElementById('nav-tabs-container');
-            let html = '';
-
-            const btnClass = "px-3 py-2 rounded-xl text-xs font-bold transition text-indigo-100 hover:text-white flex items-center gap-1.5";
-
-            if (['admin', 'ops_mgr', 'auditor'].includes(currentUser.role)) {
-                html += `<button onclick="switchTab('dashboard')" id="btn-dashboard" class="${btnClass}"><i class="fa-solid fa-chart-pie"></i> لوحة التحكم</button>`;
-            }
-            
-            if (['admin', 'supervisor', 'coordinator', 'inspector'].includes(currentUser.role)) {
-                html += `<button onclick="switchTab('admin')" id="btn-admin" class="${btnClass}"><i class="fa-solid fa-file-circle-plus"></i> إنشـاء تكت</button>`;
-            }
-
-            if (['admin', 'ops_mgr', 'supervisor', 'coordinator'].includes(currentUser.role)) {
-                html += `<button onclick="switchTab('supervisor')" id="btn-supervisor" class="${btnClass}"><i class="fa-solid fa-user-check"></i> بوابة المشرف</button>`;
-            }
-
-            if (['admin', 'ops_mgr', 'inspector', 'coordinator'].includes(currentUser.role)) {
-                html += `<button onclick="switchTab('inspector')" id="btn-inspector" class="${btnClass}"><i class="fa-solid fa-clipboard-check"></i> بوابة المفتش</button>`;
-            }
-
-            if (['admin', 'ops_mgr', 'auditor'].includes(currentUser.role)) {
-                html += `<button onclick="switchTab('audit')" id="btn-audit" class="${btnClass}"><i class="fa-solid fa-shield-virus"></i> سجل التدقيق</button>`;
-            }
-
-            if (currentUser.role === 'admin') {
-                html += `<button onclick="switchTab('users')" id="btn-users" class="${btnClass}"><i class="fa-solid fa-users-gear"></i> إدارة الحسابات</button>`;
-            }
-
-            html += `<button onclick="switchTab('regions')" id="btn-regions" class="${btnClass}"><i class="fa-solid fa-building-columns"></i> المدارس والمناطق</button>`;
-            
-            if (['admin', 'tech', 'ops_mgr'].includes(currentUser.role)) {
-                html += `<button onclick="switchTab('tech')" id="btn-tech" class="${btnClass}"><i class="fa-solid fa-helmet-safety"></i> بوابة الفنيين</button>`;
-            }
-
-            navContainer.innerHTML = html;
-            
-            if (currentUser.role === 'tech') switchTab('tech');
-            else switchTab('dashboard');
-        }
-
-        function switchTab(tabName) {
-            ['dashboard', 'admin', 'supervisor', 'inspector', 'users', 'audit', 'regions', 'tech'].forEach(t => {
-                let el = document.getElementById('tab-' + t);
-                if (el) el.classList.add('hidden');
-                let btn = document.getElementById('btn-' + t);
-                if (btn) btn.className = "px-3 py-2 rounded-xl text-xs font-bold transition text-indigo-100 hover:text-white flex items-center gap-1.5";
-            });
-
-            let targetTab = document.getElementById('tab-' + tabName);
-            if (targetTab) targetTab.classList.remove('hidden');
-            let targetBtn = document.getElementById('btn-' + tabName);
-            if (targetBtn) targetBtn.className = "px-3 py-2 rounded-xl text-xs font-bold transition bg-white text-indigo-900 shadow-sm flex items-center gap-1.5";
-
-            if (tabName === 'dashboard') loadData();
-            if (tabName === 'supervisor') renderSupervisorTickets();
-            if (tabName === 'inspector') renderInspectorTickets();
-            if (tabName === 'users') renderUsersList();
-            if (tabName === 'audit') renderAuditLogs();
-            if (tabName === 'regions') renderExcelDatabaseView();
-            if (tabName === 'tech') {
-                initTechRegionFilter();
-                renderTechTickets();
-            }
-        }
-
-        function handleCreateUser(e) {
-            e.preventDefault();
-            if (currentUser.role !== 'admin') {
-                showToast('غير مصرح لك بإدارة الحسابات!', 'error');
-                return;
-            }
-
-            let u = document.getElementById('newUsername').value.trim();
-            let p = document.getElementById('newPass').value.trim();
-            let name = document.getElementById('newName').value.trim();
-            let role = document.getElementById('newRole').value;
-            let region = document.getElementById('newRegion').value || 'ALL';
-
-            let users = getUsers();
-            if (users.some(usr => usr.username === u)) {
-                showToast('اسم المستخدم موجود مسبقاً!', 'error');
-                return;
-            }
-
-            users.push({ username: u, pass: p, name, role, region });
-            saveUsers(users);
-            logAuditEvent('USER_CREATED', '-', `إنشاء حساب جديد: ${u} بدور: ${role}`);
-            showToast('تم إنشاء وتفعيل حساب المستخدم بنجاح!');
-            renderUsersList();
-            document.getElementById('newUsername').value = '';
-            document.getElementById('newPass').value = '';
-            document.getElementById('newName').value = '';
-        }
-
-        function deleteUser(username) {
-            if (currentUser.role !== 'admin') return;
-            if (username === 'admin') {
-                showToast('لا يمكنك حذف حساب مدير النظام الأساسي!', 'error');
-                return;
-            }
-            if (confirm(`هل أنت تأكد من حذف حساب ${username}؟`)) {
-                let users = getUsers().filter(u => u.username !== username);
-                saveUsers(users);
-                logAuditEvent('USER_DELETED', '-', `حذف الحساب: ${username}`);
-                renderUsersList();
-                showToast('تم حذف الحساب بنجاح', 'info');
-            }
-        }
-
-        function renderUsersList() {
-            let users = getUsers();
-            let tbody = document.getElementById('users-table-body');
-            if (!tbody) return;
-
-            let html = '';
-            users.forEach(u => {
-                let regDisplay = (u.region === 'ALL' || !u.region) ? 'جميع المناطق (شامل)' : u.region;
-                html += `
-                    <tr class="hover:bg-slate-50 transition">
-                        <td class="p-3 font-mono font-bold text-indigo-700">${escapeHTML(u.username)}</td>
-                        <td class="p-3 font-bold text-slate-800">${escapeHTML(u.name)}</td>
-                        <td class="p-3"><span class="bg-indigo-50 text-indigo-800 border border-indigo-100 px-2 py-0.5 rounded-md text-[10px] font-bold">${escapeHTML(getRoleTitle(u.role))}</span></td>
-                        <td class="p-3 font-bold text-slate-600">${escapeHTML(regDisplay)}</td>
-                        <td class="p-3">
-                            ${u.username !== 'admin' ? `<button onclick="deleteUser('${u.username}')" class="text-rose-600 hover:text-rose-800 font-bold"><i class="fa-solid fa-trash"></i></button>` : '<span class="text-slate-400">أساسي</span>'}
-                        </td>
-                    </tr>
-                `;
-            });
-            tbody.innerHTML = html;
-        }
-
-        function renderAuditLogs() {
-            let logs = JSON.parse(localStorage.getItem('siyana_audit_logs_v10') || '[]');
-            let tbody = document.getElementById('audit-table-body');
-            if (!tbody) return;
-
-            let html = '';
-            if (logs.length === 0) {
-                html = `<tr><td colspan="5" class="p-6 text-center text-slate-400">لا توجد سجلات أمنية مسجلة حالياً</td></tr>`;
-            } else {
-                logs.slice(0, 50).forEach(log => {
-                    html += `
-                        <tr class="hover:bg-slate-50 transition">
-                            <td class="p-3 text-slate-500">${escapeHTML(log.timestamp)}</td>
-                            <td class="p-3 font-bold text-indigo-700">${escapeHTML(log.username)} (${escapeHTML(log.role)})</td>
-                            <td class="p-3 font-bold text-slate-800">${escapeHTML(log.eventType)}</td>
-                            <td class="p-3 font-mono text-indigo-600">${escapeHTML(log.orderId)}</td>
-                            <td class="p-3 text-slate-600">${escapeHTML(log.details)}</td>
-                        </tr>
-                    `;
-                });
-            }
-            tbody.innerHTML = html;
-        }
-
-        function compressImage(base64Str, maxWidth = 800, quality = 0.7, callback) {
-            const img = new Image();
-            img.src = base64Str;
-            img.onload = () => {
-                const canvas = document.createElement('canvas');
-                let width = img.width;
-                let height = img.height;
-
-                if (width > maxWidth) {
-                    height = Math.round((height * maxWidth) / width);
-                    width = maxWidth;
-                }
-
-                canvas.width = width;
-                canvas.height = height;
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, width, height);
-                const compressedBase64 = canvas.toDataURL('image/jpeg', quality);
-                callback(compressedBase64);
-            };
-        }
-
-        function handleImageUpload(input) {
-            if (input.files && input.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    compressImage(e.target.result, 800, 0.7, function(compressedResult) {
-                        base64ImageTemp = compressedResult;
-                        document.getElementById('imagePreview').src = base64ImageTemp;
-                        document.getElementById('imagePreviewContainer').classList.remove('hidden');
-                        showToast('تم ضغط وإرفاق صورة التكت بنجاح', 'info');
-                    });
-                }
-                reader.readAsDataURL(input.files[0]);
-            }
-        }
-
-        function clearImage() {
-            base64ImageTemp = "";
-            document.getElementById('ticketFileCamera').value = "";
-            document.getElementById('ticketFileGallery').value = "";
-            document.getElementById('imagePreviewContainer').classList.add('hidden');
-        }
-
-        function initRegionDropdowns() {
-            let regions = getRegions();
-            
-            // 1. Ticket Form Dropdown
-            let regSelect = document.getElementById('selectRegion');
-            if (regSelect) {
-                let currentVal = regSelect.value;
-                regSelect.innerHTML = '<option value="">-- اختر المنطقة --</option>';
-                Object.keys(regions).forEach(reg => {
-                    let opt = document.createElement('option');
-                    opt.value = reg;
-                    opt.textContent = reg;
-                    regSelect.appendChild(opt);
-                });
-                regSelect.value = currentVal;
-            }
-
-            // 2. User Creation Dropdown
-            let newUserRegSelect = document.getElementById('newRegion');
-            if (newUserRegSelect) {
-                let currentVal = newUserRegSelect.value || 'ALL';
-                newUserRegSelect.innerHTML = '<option value="ALL">جميع المناطق (صلاحية كاملة)</option>';
-                Object.keys(regions).forEach(reg => {
-                    let opt = document.createElement('option');
-                    opt.value = reg;
-                    opt.textContent = `${reg} (${reg})`;
-                    newUserRegSelect.appendChild(opt);
-                });
-                newUserRegSelect.value = currentVal;
-            }
-        }
-
-        function updateSchoolsDropdown() {
-            let regSelect = document.getElementById('selectRegion').value;
-            let schoolSelect = document.getElementById('selectSchool');
-            schoolSelect.innerHTML = '<option value="">-- اختر المدرسة --</option>';
-            if (!regSelect) return;
-
-            let regions = getRegions();
-            let schools = regions[regSelect] || [];
-            schools.forEach(sch => {
-                let opt = document.createElement('option');
-                opt.value = sch;
-                opt.textContent = sch;
-                schoolSelect.appendChild(opt);
-            });
-        }
-
-        // Duplicate Ticket Detector Logic
-        function isDuplicateTicket(school, device) {
-            let tickets = getTickets();
-            return tickets.some(t => t.school === school && t.device === device && t.status !== 'مغلق ومعتمد نهائياً');
-        }
-
-        function createTicket(e) {
-            e.preventDefault();
-            const region = document.getElementById('selectRegion').value;
-            const school = document.getElementById('selectSchool').value;
-
-            if (!region || !school) {
-                showToast('الرجاء اختيار المنطقة والمدرسة بدقة!', 'error');
-                return;
-            }
-
-            const device = document.getElementById('deviceType').value;
-            const supervisor = document.getElementById('supervisorName').value;
-            const sla = document.getElementById('slaLevel').value;
-            let customOrderNo = document.getElementById('orderNumberInput').value.trim();
-
-            if (isDuplicateTicket(school, device)) {
-                if (!confirm('⚠️ تنبيه كشف التكرار: يوجد بلاغ مفتوح بالفعل لهذه المدرسة ولنفس نوع العطل! هل تريد المتابعة وإنشاء أمر عمل جديد على أي حال؟')) {
-                    return;
-                }
-            }
-
-            const now = new Date();
-            const dateStr = now.toISOString().slice(0, 10) + ' ' + now.toTimeString().slice(0, 5);
-            
-            if (!customOrderNo) {
-                customOrderNo = 'ORD-2026-' + Math.floor(1000 + Math.random() * 9000);
-            }
-
-            const newTicket = {
-                id: customOrderNo,
-                region,
-                school,
-                device,
-                supervisor,
-                sla,
-                details: "تم الإنشاء الميداني مع كشف التكرار وتحديد SLA",
-                image: base64ImageTemp,
-                techComment: "",
-                techImage: "",
-                completedBy: "",
-                status: "قيد المعالجة الميدانية",
-                date: dateStr
-            };
-
-            let tickets = getTickets();
-            tickets.unshift(newTicket);
-            saveTickets(tickets);
-
-            logAuditEvent('TICKET_CREATED', customOrderNo, `إنشاء أمر عمل جديد للمدرسة: ${school} بأولوية SLA: ${sla}`);
-
-            showToast('تم إرسال أمر العمل بنجاح لفني المنطقة!', 'success');
-            document.getElementById('ticketForm').reset();
-            clearImage();
-            
-            if (currentUser.role === 'admin' || currentUser.role === 'ops_mgr') switchTab('dashboard');
-            else if (['supervisor', 'coordinator'].includes(currentUser.role)) switchTab('supervisor');
-            else if (currentUser.role === 'inspector') switchTab('inspector');
-        }
-
-        function loadData() {
-            let tickets = getTickets();
-            let total = tickets.length;
-            let pending = tickets.filter(t => t.status === 'قيد المعالجة الميدانية' || t.status === 'تحت الإجراء').length;
-            let completed = tickets.filter(t => t.status === 'بانتظار مراجعة المشرف' || t.status === 'بانتظار مراجعة المفتش').length;
-            let closed = tickets.filter(t => t.status === 'مغلق ومعتمد نهائياً' || t.status === 'مغلق من المفتش').length;
-
-            document.getElementById('stat-total').textContent = total;
-            document.getElementById('stat-pending').textContent = pending;
-            document.getElementById('stat-completed').textContent = completed;
-            document.getElementById('stat-issue').textContent = closed;
-
-            let tableHtml = '';
-            if (tickets.length === 0) {
-                tableHtml = `<tr><td colspan="8" class="p-6 text-center text-slate-400">لا توجد أذرع تذاكر مسجلة حتى الآن</td></tr>`;
-            } else {
-                tickets.forEach(t => {
-                    let badgeColor = 'bg-amber-100 text-amber-800';
-                    if (t.status === 'بانتظار مراجعة المشرف') badgeColor = 'bg-blue-100 text-blue-800';
-                    if (t.status === 'بانتظار مراجعة المفتش') badgeColor = 'bg-indigo-100 text-indigo-800';
-                    if (t.status.includes('مغلق')) badgeColor = 'bg-emerald-100 text-emerald-800';
-
-                    let slaColor = 'bg-slate-100 text-slate-700';
-                    if (t.sla === 'Critical') slaColor = 'bg-rose-100 text-rose-800 font-bold';
-                    if (t.sla === 'High') slaColor = 'bg-orange-100 text-orange-800 font-bold';
-
-                    let imgThumb = t.image ? `<img src="${t.image}" onclick="openImageModal('${t.image}')" class="w-10 h-10 rounded-lg object-cover cursor-pointer hover:opacity-80 border shadow-2xs">` : `<span class="text-[10px] text-slate-400">بدون صورة</span>`;
-
-                    tableHtml += `
-                        <tr class="hover:bg-slate-50 transition">
-                            <td class="p-3.5 font-mono font-bold text-indigo-700">${escapeHTML(t.id)}</td>
-                            <td class="p-3.5">${imgThumb}</td>
-                            <td class="p-3.5 font-semibold text-slate-800">${escapeHTML(t.region)}</td>
-                            <td class="p-3.5 font-bold text-slate-800">${escapeHTML(t.school)}</td>
-                            <td class="p-3.5 text-slate-600">${escapeHTML(t.device)}</td>
-                            <td class="p-3.5"><span class="px-2 py-0.5 rounded-md text-[10px] ${slaColor}">${escapeHTML(t.sla || 'Medium')}</span></td>
-                            <td class="p-3.5"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${badgeColor}">${escapeHTML(t.status)}</span></td>
-                            <td class="p-3.5 text-slate-400">${escapeHTML(t.date)}</td>
-                        </tr>
-                    `;
-                });
-            }
-            document.getElementById('recent-tickets-table').innerHTML = tableHtml;
-        }
-
-        function exportTicketsCSV() {
-            let tickets = getTickets();
-            let csvContent = "\uFEFFرقم أمر العمل (Work Order),المنطقة,المدرسة,نوع الجهاز,مستوى SLA,المُبلغ,الفني المنفذ,الحالة,التاريخ\n";
-            tickets.forEach(t => {
-                csvContent += `"${t.id}","${t.region}","${t.school}","${t.device}","${t.sla || 'Medium'}","${t.supervisor}","${t.completedBy || '-'}","${t.status}","${t.date}"\n`;
-            });
-            let blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            let url = URL.createObjectURL(blob);
-            let a = document.createElement('a');
-            a.href = url;
-            a.download = `SiyanaTech_Enterprise_Report_${new Date().toISOString().slice(0,10)}.csv`;
-            a.click();
-            logAuditEvent('EXPORT_REPORT', '-', 'تصدير تقارير النظام بصيغة CSV/Excel');
-            showToast('تم تصدير ملف تقارير Excel بنجاح!', 'success');
-        }
-
-        // Supervisor & Coordinator Review Portal
-        function renderSupervisorTickets() {
-            let tickets = getTickets().filter(t => t.status === 'بانتظار مراجعة المشرف' || t.status === 'قيد المعالجة الميدانية' || t.status === 'بانتظار مراجعة المفتش' || t.status.includes('مغلق'));
-            let container = document.getElementById('supervisor-tickets-container');
-            let html = '';
-
-            if (tickets.length === 0) {
-                html = `<div class="col-span-full bg-white p-12 rounded-3xl text-center text-slate-400 border border-slate-200">
-                    <i class="fa-solid fa-clipboard-question text-4xl mb-3 text-slate-300"></i>
-                    <p class="text-xs font-bold">لا توجد بلاغات بانتظار مراجعة المشرف/المنسق حالياً</p>
-                </div>`;
-            } else {
-                tickets.forEach(t => {
-                    let badgeColor = 'bg-blue-100 text-blue-800';
-                    if (t.status.includes('مغلق')) badgeColor = 'bg-emerald-100 text-emerald-800';
-
-                    let imgBox = t.image ? `<img src="${t.image}" onclick="openImageModal('${t.image}')" class="w-full h-28 object-cover rounded-xl cursor-pointer border mb-2">` : '';
-                    let techReportBox = (t.techComment || t.techImage) ? `
-                        <div class="bg-indigo-50/70 p-3 rounded-2xl border border-indigo-100 space-y-2">
-                            <p class="text-[11px] font-bold text-indigo-900"><i class="fa-solid fa-helmet-safety ml-1"></i> تنفيذ الفني (${escapeHTML(t.completedBy || 'غير محدد')}):</p>
-                            ${t.techComment ? `<p class="text-xs text-slate-700 bg-white p-2 rounded-xl border border-slate-100">${escapeHTML(t.techComment)}</p>` : ''}
-                            ${t.techImage ? `<img src="${t.techImage}" onclick="openImageModal('${t.techImage}')" class="w-full h-20 object-cover rounded-xl cursor-pointer border">` : ''}
-                        </div>
-                    ` : `<p class="text-xs text-slate-400">بانتظار معالجة الفني الميداني</p>`;
-
-                    let supervisorAction = t.status === 'بانتظار مراجعة المشرف' ? `
-                        <div class="grid grid-cols-2 gap-2">
-                            <button onclick="supervisorApproveTicket('${t.id}')" class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-2 rounded-xl text-xs transition shadow-xs">
-                                <i class="fa-solid fa-check ml-1"></i> اعتماد للمفتش
-                            </button>
-                            <button onclick="rejectTicketBackToTech('${t.id}')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 rounded-xl text-xs transition shadow-xs">
-                                <i class="fa-solid fa-rotate-left ml-1"></i> إعادة للفني
-                            </button>
-                        </div>
-                    ` : `<div class="text-xs text-center font-bold text-slate-500 py-1.5">حالة التكت: ${escapeHTML(t.status)}</div>`;
-
-                    html += `
-                        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between space-y-4">
-                            <div>
-                                <div class="flex justify-between items-start mb-3">
-                                    <span class="text-xs font-mono font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">${escapeHTML(t.id)}</span>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badgeColor}">${escapeHTML(t.status)}</span>
-                                </div>
-                                <h3 class="font-bold text-slate-800 text-sm mb-1">${escapeHTML(t.school)}</h3>
-                                <p class="text-xs text-indigo-700 font-bold mb-3">${escapeHTML(t.region)} | الجهاز: ${escapeHTML(t.device)}</p>
-                                ${imgBox}
-                                ${techReportBox}
-                            </div>
-                            <div class="border-t border-slate-100 pt-3">${supervisorAction}</div>
-                        </div>
-                    `;
-                });
-            }
-            container.innerHTML = html;
-        }
-
-        function supervisorApproveTicket(id) {
-            let tickets = getTickets();
-            let index = tickets.findIndex(t => t.id === id);
-            if (index !== -1) {
-                tickets[index].status = "بانتظار مراجعة المفتش";
-                saveTickets(tickets);
-                logAuditEvent('SUPERVISOR_APPROVE', id, 'اعتماد الإنجاز المرحلي وتحويل التكت للمفتش العام');
-                renderSupervisorTickets();
-                showToast('تم اعتماد التكت وتحويله إلى المفتش العام بنجاح!', 'success');
-            }
-        }
-
-        function rejectTicketBackToTech(id) {
-            let reason = prompt('أدخل سبب إعادة التكت للفني الميداني:');
-            if (!reason) return;
-            
-            let tickets = getTickets();
-            let index = tickets.findIndex(t => t.id === id);
-            if (index !== -1) {
-                tickets[index].status = "قيد المعالجة الميدانية";
-                tickets[index].techComment = `[مرفوض من المشرف: ${reason}] - ` + (tickets[index].techComment || '');
-                saveTickets(tickets);
-                logAuditEvent('SUPERVISOR_REJECT', id, `إعادة التكت للفني بسبب: ${reason}`);
-                renderSupervisorTickets();
-                showToast('تمت إعادة التكت للفني لاستكمال الملاحظات', 'info');
-            }
-        }
-
-        // Inspector Final Review & Closure Portal
-        function renderInspectorTickets() {
-            let tickets = getTickets().filter(t => t.status === 'بانتظار مراجعة المفتش' || t.status.includes('مغلق'));
-            let container = document.getElementById('inspector-tickets-container');
-            let html = '';
-
-            if (tickets.length === 0) {
-                html = `<div class="col-span-full bg-white p-12 rounded-3xl text-center text-slate-400 border border-slate-200">
-                    <i class="fa-solid fa-clipboard-question text-4xl mb-3 text-slate-300"></i>
-                    <p class="text-xs font-bold">لا توجد بلاغات بانتظار المراجعة النهائية للمفتش حالياً</p>
-                </div>`;
-            } else {
-                tickets.forEach(t => {
-                    let badgeColor = 'bg-indigo-100 text-indigo-800';
-                    if (t.status.includes('مغلق')) badgeColor = 'bg-emerald-100 text-emerald-800';
-
-                    let imgBox = t.image ? `<img src="${t.image}" onclick="openImageModal('${t.image}')" class="w-full h-28 object-cover rounded-xl cursor-pointer border mb-2">` : '';
-                    let techReportBox = `
-                        <div class="bg-indigo-50/70 p-3 rounded-2xl border border-indigo-100 space-y-1">
-                            <p class="text-xs font-bold text-indigo-900">الفني المنفذ: <span class="text-slate-800">${escapeHTML(t.completedBy || 'غير محدد')}</span></p>
-                            ${t.techComment ? `<p class="text-xs text-slate-700">${escapeHTML(t.techComment)}</p>` : ''}
-                        </div>
-                    `;
-
-                    let closeActionBtn = t.status.includes('مغلق') ? `
-                        <div class="bg-slate-100 text-slate-600 text-center py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1">
-                            <i class="fa-solid fa-circle-check text-emerald-600"></i> تم الإغلاق النهائي المعتمد
-                        </div>
-                    ` : `
-                        <button onclick="inspectorCloseTicket('${t.id}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-sm">
-                            <i class="fa-solid fa-check-double ml-1"></i> اعتماد وإغلاق التكت نهائياً
-                        </button>
-                    `;
-
-                    html += `
-                        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between space-y-4">
-                            <div>
-                                <div class="flex justify-between items-start mb-3">
-                                    <span class="text-xs font-mono font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">${escapeHTML(t.id)}</span>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badgeColor}">${escapeHTML(t.status)}</span>
-                                </div>
-                                <h3 class="font-bold text-slate-800 text-sm mb-1">${escapeHTML(t.school)}</h3>
-                                <p class="text-xs text-indigo-700 font-bold mb-3">${escapeHTML(t.region)} | الجهاز: ${escapeHTML(t.device)}</p>
-                                ${imgBox}
-                                ${techReportBox}
-                            </div>
-                            <div class="border-t border-slate-100 pt-3">${closeActionBtn}</div>
-                        </div>
-                    `;
-                });
-            }
-            container.innerHTML = html;
-        }
-
-        function inspectorCloseTicket(id) {
-            let tickets = getTickets();
-            let index = tickets.findIndex(t => t.id === id);
-            if (index !== -1) {
-                tickets[index].status = "مغلق ومعتمد نهائياً";
-                saveTickets(tickets);
-                logAuditEvent('INSPECTOR_FINAL_CLOSE', id, 'الموافقة النهائية والإغلاق الرسمي للبلاغ');
-                renderInspectorTickets();
-                showToast('تمت مراجعة التكت وإغلاقه نهائياً بواسطة المفتش العام!', 'success');
-            }
-        }
-
-        // Technician Execution Portal View
-        function initTechRegionFilter() {
-            let filterSelect = document.getElementById('techRegionFilter');
-            if (!filterSelect) return;
-            let regions = getRegions();
-            let currentVal = filterSelect.value || 'all';
-            filterSelect.innerHTML = '<option value="all">جميع المناطق (شامل الميدان)</option>';
-            Object.keys(regions).forEach(reg => {
-                let opt = document.createElement('option');
-                opt.value = reg;
-                opt.textContent = reg;
-                filterSelect.appendChild(opt);
-            });
-            filterSelect.value = currentVal;
-        }
-
-        function renderTechTickets() {
-            let tickets = getTickets();
-            let selectedRegion = document.getElementById('techRegionFilter').value;
-
-            if (selectedRegion !== 'all') {
-                tickets = tickets.filter(t => t.region === selectedRegion);
-            }
-
-            let container = document.getElementById('tech-tickets-container');
-            let html = '';
-
-            if (tickets.length === 0) {
-                html = `<div class="col-span-full bg-white p-12 rounded-3xl text-center text-slate-400 border border-slate-200">
-                    <i class="fa-solid fa-folder-open text-4xl mb-3 text-slate-300"></i>
-                    <p class="text-xs font-bold">لا توجد بلاغات مسجلة لهذه المنطقة حالياً</p>
-                </div>`;
-            } else {
-                tickets.forEach(t => {
-                    let borderCol = 'border-amber-200 bg-amber-50/10';
-                    let badgeColor = 'bg-amber-100 text-amber-800';
-                    if (t.status === 'بانتظار مراجعة المشرف') {
-                        borderCol = 'border-blue-200 bg-blue-50/10';
-                        badgeColor = 'bg-blue-100 text-blue-800';
-                    }
-                    if (t.status.includes('مغلق')) {
-                        borderCol = 'border-emerald-200 bg-emerald-50/10';
-                        badgeColor = 'bg-emerald-100 text-emerald-800';
-                    }
-
-                    let imgBox = t.image ? `<div class="mb-3"><img src="${t.image}" onclick="openImageModal('${t.image}')" class="w-full h-28 object-cover rounded-xl cursor-pointer border"></div>` : '';
-                    let currentTechImgPreview = techBase64Temp[t.id] ? `
-                        <div class="relative inline-block mt-2">
-                            <img src="${techBase64Temp[t.id]}" class="h-20 rounded-lg object-cover border">
-                            <button type="button" onclick="clearTechImage('${t.id}')" class="absolute -top-2 -right-2 bg-rose-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px]"><i class="fa-solid fa-xmark"></i></button>
-                        </div>
-                    ` : '';
-
-                    let existingTechReport = (t.techComment || t.completedBy) ? `
-                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-xs space-y-1 mb-2">
-                            <p class="font-bold text-slate-800">تنفيذ بواسطة: ${escapeHTML(t.completedBy || 'غير محدد')}</p>
-                            ${t.techComment ? `<p class="text-slate-600">${escapeHTML(t.techComment)}</p>` : ''}
-                        </div>
-                    ` : '';
-
-                    html += `
-                        <div class="bg-white rounded-3xl shadow-sm border ${borderCol} p-5 flex flex-col justify-between space-y-4">
-                            <div>
-                                <div class="flex justify-between items-start mb-3">
-                                    <span class="text-xs font-mono font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">${escapeHTML(t.id)}</span>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badgeColor}">${escapeHTML(t.status)}</span>
-                                </div>
-                                <h3 class="font-bold text-slate-800 text-sm mb-1">${escapeHTML(t.school)}</h3>
-                                <p class="text-xs text-indigo-700 font-bold mb-3">المنطقة: ${escapeHTML(t.region)} | الجهاز: ${escapeHTML(t.device)}</p>
-                                ${imgBox}
-                                ${existingTechReport}
-                            </div>
-
-                            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
-                                <label class="block text-xs font-bold text-slate-700"><i class="fa-solid fa-pen-to-square ml-1 text-indigo-600"></i> تقرير الفني (وصف العمل وصورته):</label>
-                                <textarea id="tech-comment-${t.id}" rows="2" placeholder="اكتب وصف الإجراء الميداني..." class="w-full bg-white border border-slate-200 rounded-xl p-2 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-600">${escapeHTML(t.techComment || '')}</textarea>
-                                <div class="flex items-center justify-between">
-                                    <label class="cursor-pointer bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1">
-                                        <i class="fa-solid fa-camera text-indigo-600"></i> إرفاق صورة الإنجاز
-                                        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleTechImageUpload(this, '${t.id}')">
-                                    </label>
-                                </div>
-                                <div id="tech-preview-container-${t.id}">${currentTechImgPreview}</div>
-                            </div>
-
-                            <div class="border-t border-slate-100 pt-3">
-                                <div class="grid grid-cols-2 gap-2">
-                                    <button onclick="updateTicketWithTechReport('${t.id}', 'قيد المعالجة الميدانية')" class="py-2 px-1 text-xs font-bold rounded-xl border bg-slate-50 text-slate-700 hover:bg-slate-100">قيد العمل</button>
-                                    <button onclick="updateTicketWithTechReport('${t.id}', 'بانتظار مراجعة المشرف')" class="py-2 px-1 text-xs font-bold rounded-xl border bg-indigo-700 text-white hover:bg-indigo-800 shadow-xs"><i class="fa-solid fa-check ml-1"></i> إنجاز وإرسال للمشرف</button>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                });
-            }
-            container.innerHTML = html;
-        }
-
-        function handleTechImageUpload(input, ticketId) {
-            if (input.files && input.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    compressImage(e.target.result, 800, 0.7, function(compressed) {
-                        techBase64Temp[ticketId] = compressed;
-                        renderTechTickets();
-                    });
-                }
-                reader.readAsDataURL(input.files[0]);
-            }
-        }
-
-        function clearTechImage(ticketId) {
-            delete techBase64Temp[ticketId];
-            renderTechTickets();
-        }
-
-        function updateTicketWithTechReport(id, newStatus) {
-            let tickets = getTickets();
-            let index = tickets.findIndex(t => t.id === id);
-            if (index !== -1) {
-                let commentInput = document.getElementById(`tech-comment-${id}`);
-                if (commentInput) {
-                    tickets[index].techComment = commentInput.value.trim();
-                }
-                if (techBase64Temp[id]) {
-                    tickets[index].techImage = techBase64Temp[id];
-                }
-                if (newStatus === 'بانتظار مراجعة المشرف') {
-                    tickets[index].completedBy = currentUser.name;
-                }
-                tickets[index].status = newStatus;
-                saveTickets(tickets);
-                logAuditEvent('TECH_REPORT_SUBMIT', id, `تحديث حالة البلاغ إلى: ${newStatus} بواسطة الفني: ${currentUser.name}`);
-                renderTechTickets();
-                showToast('تم حفظ التقرير وتحديث حالة التكت بنجاح!', 'success');
-            }
-        }
-
-        // SYSTEM ADMIN SCHOOLS & REGIONS CRUD MANAGEMENT CONTROLS
-        function handleAddNewRegion(e) {
-            e.preventDefault();
-            if (currentUser.role !== 'admin') {
-                showToast('غير مصرح لك بإضافة مناطق جديدة!', 'error');
-                return;
-            }
-
-            let regName = document.getElementById('newRegionNameInput').value.trim().toUpperCase();
-            if (!regName) return;
-
-            let regions = getRegions();
-            if (regions[regName]) {
-                showToast('اسم المنطقة موجود بالفعل!', 'error');
-                return;
-            }
-
-            regions[regName] = [];
-            saveRegions(regions);
-            logAuditEvent('REGION_CREATED', '-', `إضافة منطقة جديدة للنظام: ${regName}`);
-            showToast(`تمت إضافة المنطقة الجديدة (${regName}) بنجاح!`, 'success');
-            document.getElementById('newRegionNameInput').value = '';
-        }
-
-        function handleRenameRegion(oldRegion) {
-            if (currentUser.role !== 'admin') return;
-            let newName = prompt(`أدخل الاسم الجديد للمنطقة (${oldRegion}):`, oldRegion);
-            if (!newName || newName.trim() === '' || newName.trim().toUpperCase() === oldRegion) return;
-
-            newName = newName.trim().toUpperCase();
-            let regions = getRegions();
-            if (regions[newName]) {
-                showToast('توجد منطقة أخرى تحمل هذا الاسم بالفعل!', 'error');
-                return;
-            }
-
-            regions[newName] = regions[oldRegion];
-            delete regions[oldRegion];
-            saveRegions(regions);
-            logAuditEvent('REGION_RENAMED', '-', `تعديل اسم المنطقة من ${oldRegion} إلى ${newName}`);
-            showToast('تم تعديل اسم المنطقة بنجاح!', 'success');
-        }
-
-        function handleDeleteRegion(regionName) {
-            if (currentUser.role !== 'admin') return;
-            if (!confirm(`⚠️ هل أنت تأكد من حذف المنطقة بالكامل (${regionName}) وكافة المدارس التابعة لها؟`)) return;
-
-            let regions = getRegions();
-            delete regions[regionName];
-            saveRegions(regions);
-            logAuditEvent('REGION_DELETED', '-', `حذف المنطقة بالكامل: ${regionName}`);
-            showToast('تم حذف المنطقة بنجاح', 'info');
-        }
-
-        function handleAddNewSchool(e, regionName) {
-            e.preventDefault();
-            if (currentUser.role !== 'admin') return;
-
-            let inputEl = document.getElementById(`new-school-input-${regionName}`);
-            if (!inputEl) return;
-
-            let schoolName = inputEl.value.trim();
-            if (!schoolName) return;
-
-            let regions = getRegions();
-            if (!regions[regionName]) regions[regionName] = [];
-
-            if (regions[regionName].includes(schoolName)) {
-                showToast('اسم المدرسة أو الكود موجود مسبقاً في هذه المنطقة!', 'error');
-                return;
-            }
-
-            regions[regionName].push(schoolName);
-            saveRegions(regions);
-            logAuditEvent('SCHOOL_CREATED', '-', `إضافة مدرسة جديدة (${schoolName}) في منطقة ${regionName}`);
-            showToast('تمت إضافة المدرسة بنجاح!', 'success');
-        }
-
-        function handleEditSchool(regionName, index) {
-            if (currentUser.role !== 'admin') return;
-            let regions = getRegions();
-            let currentSchool = regions[regionName][index];
-
-            let newSchoolName = prompt(`تعديل بيانات المدرسة:`, currentSchool);
-            if (!newSchoolName || newSchoolName.trim() === '' || newSchoolName.trim() === currentSchool) return;
-
-            newSchoolName = newSchoolName.trim();
-            regions[regionName][index] = newSchoolName;
-            saveRegions(regions);
-            logAuditEvent('SCHOOL_UPDATED', '-', `تعديل مدرسة في ${regionName} من (${currentSchool}) إلى (${newSchoolName})`);
-            showToast('تم تعديل بيانات المدرسة بنجاح!', 'success');
-        }
-
-        function handleDeleteSchool(regionName, index) {
-            if (currentUser.role !== 'admin') return;
-            let regions = getRegions();
-            let schoolName = regions[regionName][index];
-
-            if (!confirm(`هل أنت تأكد من حذف المدرسة (${schoolName}) من منطقة ${regionName}؟`)) return;
-
-            regions[regionName].splice(index, 1);
-            saveRegions(regions);
-            logAuditEvent('SCHOOL_DELETED', '-', `حذف المدرسة (${schoolName}) من منطقة ${regionName}`);
-            showToast('تم حذف المدرسة بنجاح', 'info');
-        }
-
-        function renderExcelDatabaseView() {
-            let regions = getRegions();
-            let container = document.getElementById('excel-database-list');
-            let adminAddRegionContainer = document.getElementById('admin-add-region-container');
-
-            // Show admin controls if logged in as System Admin
-            if (currentUser && currentUser.role === 'admin') {
-                if (adminAddRegionContainer) adminAddRegionContainer.classList.remove('hidden');
-            } else {
-                if (adminAddRegionContainer) adminAddRegionContainer.classList.add('hidden');
-            }
-
-            let html = '';
-            Object.keys(regions).forEach(reg => {
-                let schools = regions[reg];
-                let schoolsHtml = schools.map((s, idx) => {
-                    let adminSchoolControls = (currentUser && currentUser.role === 'admin') ? `
-                        <span class="inline-flex items-center gap-1.5 border-r border-slate-200 mr-2 pr-1.5">
-                            <button onclick="handleEditSchool('${reg}', ${idx})" title="تعديل المدرسة" class="text-indigo-600 hover:text-indigo-800"><i class="fa-solid fa-pen-to-square text-[10px]"></i></button>
-                            <button onclick="handleDeleteSchool('${reg}', ${idx})" title="حذف المدرسة" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash text-[10px]"></i></button>
-                        </span>
-                    ` : '';
-
-                    return `
-                        <span class="inline-flex items-center bg-slate-50 border border-slate-200 text-slate-800 text-xs px-3 py-1.5 rounded-xl font-semibold">
-                            <i class="fa-solid fa-school text-indigo-600 ml-1.5"></i> ${escapeHTML(s)}
-                            ${adminSchoolControls}
-                        </span>
-                    `;
-                }).join('');
-
-                let adminRegionControls = (currentUser && currentUser.role === 'admin') ? `
-                    <div class="flex items-center gap-1.5">
-                        <button onclick="handleRenameRegion('${reg}')" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold px-2.5 py-1 rounded-lg border border-indigo-200 transition"><i class="fa-solid fa-pen ml-1"></i> تعديل الاسم</button>
-                        <button onclick="handleDeleteRegion('${reg}')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-2.5 py-1 rounded-lg border border-rose-200 transition"><i class="fa-solid fa-trash ml-1"></i> حذف المنطقة</button>
-                    </div>
-                ` : '';
-
-                let adminAddSchoolForm = (currentUser && currentUser.role === 'admin') ? `
-                    <form onsubmit="handleAddNewSchool(event, '${reg}')" class="flex gap-2 pt-2 border-t border-slate-100">
-                        <input type="text" id="new-school-input-${reg}" required placeholder="اسم المدرسة والرمز الجديد [مثال: المجمع التعليمي DMXX]" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-600 flex-grow">
-                        <button type="submit" class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-3 py-1.5 rounded-xl text-xs transition shadow-2xs whitespace-nowrap"><i class="fa-solid fa-plus ml-1"></i> إضافة مدرسة</button>
-                    </form>
-                ` : '';
-
-                html += `
-                    <div class="bg-white border border-slate-200 rounded-3xl p-5 space-y-3 shadow-2xs">
-                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-100 pb-3 gap-2">
-                            <div class="flex items-center gap-2">
-                                <h3 class="font-black text-slate-800 text-sm flex items-center gap-1.5"><i class="fa-solid fa-map-location-dot text-indigo-600"></i> المنطقة / القطاع: ${escapeHTML(reg)}</h3>
-                                <span class="text-[11px] bg-indigo-50 text-indigo-800 font-bold px-2.5 py-0.5 rounded-full">عدد المدارس: ${schools.length}</span>
-                            </div>
-                            ${adminRegionControls}
-                        </div>
-                        <div class="flex flex-wrap gap-2 pt-1">${schoolsHtml || '<span class="text-xs text-slate-400">لا توجد مدارس مسجلة في هذه المنطقة حتى الآن</span>'}</div>
-                        ${adminAddSchoolForm}
-                    </div>
-                `;
-            });
-            container.innerHTML = html;
-        }
-
-        function openImageModal(src) {
-            document.getElementById('modalImg').src = src;
-            document.getElementById('imageModal').classList.remove('hidden');
-        }
-
-        function closeImageModal() {
-            document.getElementById('imageModal').classList.add('hidden');
-        }
-
-        // Service Worker for Progressive Web App (PWA) Capability
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                const swCode = `self.addEventListener('fetch', function(e) {});`;
-                const blob = new Blob([swCode], { type: 'text/javascript' });
-                const blobUrl = URL.createObjectURL(blob);
-                navigator.serviceWorker.register(blobUrl).catch(() => {});
-            });
-        }
-
-        window.onload = function() {
-            let storedUser = sessionStorage.getItem('siyana_current_user');
-            if (storedUser) {
-                initApp();
-            }
-        };
-    </script>
 </body>
 </html>

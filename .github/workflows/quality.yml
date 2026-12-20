@@ -1,0 +1,73 @@
+name: Portal security and quality
+
+on:
+  push:
+    branches: [company-handover]
+  pull_request:
+  schedule:
+    - cron: '29 2 * * 3'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portal-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify browser asset build
+        run: |
+          npm ci --ignore-scripts
+          npm run build:ui
+          git diff --exit-code -- assets/ui
+          node --check portal.js
+      - name: Test role, workflow, privacy, and backup controls
+        run: |
+          python -m pip install --only-binary=:all: -r requirements.txt
+          python -m pip check
+          python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Audit dependency lockfiles
+        run: |
+          python -m pip install --only-binary=:all: pip-audit==2.10.1
+          python -m pip_audit -r requirements.txt --no-deps --disable-pip --cache-dir "$RUNNER_TEMP/pip-audit"
+          npm audit --package-lock-only
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    env:
+      TEST_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install dependencies and browser engine
+        run: |
+          python -m pip install --only-binary=:all: -r requirements.txt playwright==1.62.0
+          python -m playwright install --with-deps "$TEST_ENGINE"
+      - name: Test the bilingual and responsive portal through the web server
+        run: python tests/browser_portal.py --engine "$TEST_ENGINE"
