@@ -98,10 +98,24 @@ class MaintenanceTests(unittest.TestCase):
             self.assertEqual(self.rows(copy, 'SELECT count(*) FROM ticket_images'), [(1,)])
         self.assertEqual(self.rows(restored, 'SELECT count(*) FROM sessions'), [(0,)])
         self.assertEqual(self.rows(restored, 'SELECT count(*) FROM auth_attempts'), [(0,)])
+        self.assertEqual(self.rows(restored, 'PRAGMA journal_mode'), [('wal',)])
         checksum = restored.read_bytes()
         repeated = self.runner.invoke(args=['restore-db', str(backup), str(restored)])
         self.assertNotEqual(repeated.exit_code, 0)
         self.assertEqual(restored.read_bytes(), checksum)
+
+    def test_restore_refuses_a_copy_missing_database_protections(self):
+        backup = self.path / 'incomplete.sqlite3'
+        restored = self.path / 'must-not-exist.sqlite3'
+        result = self.runner.invoke(args=['backup-db', str(backup)])
+        self.assertEqual(result.exit_code, 0, result.output)
+        with closing(sqlite3.connect(backup)) as db:
+            db.execute('DROP TRIGGER audit_no_update')
+            self.assertEqual(db.execute('PRAGMA integrity_check').fetchone(), ('ok',))
+        result = self.runner.invoke(args=['restore-db', str(backup), str(restored)])
+        self.assertNotEqual(result.exit_code, 0)
+        self.assertIn('expected SiyanaTech schema and constraints', result.output)
+        self.assertFalse(restored.exists())
 
 
 if __name__ == '__main__':

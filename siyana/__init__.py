@@ -11,7 +11,7 @@ from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import auth
-from .core import APIError, close_db, get_db, initialize_db
+from .core import APIError, close_db, get_db, initialize_db, schema_matches
 
 ROOT = Path(__file__).resolve().parent.parent
 CSP = (
@@ -28,6 +28,7 @@ ASSET_EXTENSIONS = {".css", ".woff2", ".woff", ".svg", ".png", ".webmanifest"}
 
 def create_app(config=None):
     app = Flask(__name__, static_folder=None)
+    app.json.ensure_ascii = False
     app.config.from_mapping(
         DATABASE=os.environ.get("SIYANA_DATABASE"),
         PUBLIC_ORIGIN=os.environ.get("SIYANA_ORIGIN"),
@@ -75,7 +76,7 @@ def create_app(config=None):
 
     @app.get("/health")
     def health():
-        if get_db().execute("PRAGMA user_version").fetchone()[0] != 1:
+        if not schema_matches(get_db()):
             return jsonify(status="unavailable"), 503
         return jsonify(status="ok")
 
@@ -170,11 +171,9 @@ def create_admin_command():
 def recover_account_command(username):
     """Revoke sessions and reset credentials from the trusted operator console."""
     from .core import audit, now_iso, write
-    from werkzeug.security import generate_password_hash
-
     password = click.prompt("New password", hide_input=True, confirmation_prompt=True)
     try:
-        password = auth.password_value(password)
+        password_hash = auth.hash_password(password)
         with write() as db:
             user = db.execute("SELECT id, username, region_id FROM users WHERE username = ? AND active = 1",
                               (username,)).fetchone()
@@ -182,7 +181,7 @@ def recover_account_command(username):
                 raise click.ClickException("Active account not found.")
             db.execute(
                 "UPDATE users SET password_hash = ?, mfa_key = NULL, mfa_last_step = -1, updated_at = ? WHERE id = ?",
-                (generate_password_hash(password), now_iso(), user["id"]),
+                (password_hash, now_iso(), user["id"]),
             )
             db.execute("DELETE FROM sessions WHERE user_id = ?", (user["id"],))
             audit("OPERATOR_RECOVERY", str(user["id"]), region_id=user["region_id"])

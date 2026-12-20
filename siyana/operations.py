@@ -15,14 +15,13 @@ import click
 from flask import current_app
 from flask.cli import with_appcontext
 
-from .core import APIError, audit, write
+from .core import APIError, audit, schema_matches, write
 from .domain import PHASE_BY_LABEL, SLA_LEVELS, image_bytes, order_number, region_name, school_code, text_field
 
 
 MAX_IMPORT_BYTES = 32 * 1024 * 1024
 MAX_IMPORT_TICKETS = 5_000
 MAX_IMPORT_SCHOOLS = 5_000
-EXPECTED_TABLES = {'users', 'sessions', 'auth_attempts', 'regions', 'schools', 'tickets', 'ticket_images', 'audit_log'}
 LEGACY_FIELDS = {
     'id', 'region', 'school', 'device', 'supervisor', 'sla', 'details', 'image',
     'techComment', 'techImage', 'completedBy', 'status', 'date',
@@ -50,9 +49,8 @@ def _connect_readonly(path):
 
 
 def _require_schema(db):
-    available = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
-    if db.execute('PRAGMA user_version').fetchone()[0] != 1 or not EXPECTED_TABLES <= available:
-        raise click.ClickException('The file does not contain a SiyanaTech database.')
+    if not schema_matches(db):
+        raise click.ClickException('The file does not contain the expected SiyanaTech schema and constraints.')
 
 
 def _verify_copy(db):
@@ -93,6 +91,8 @@ def _copy_database(source, destination, *, invalidate_sessions):
                     copied.execute('DELETE FROM sessions')
                     copied.execute('DELETE FROM auth_attempts')
             _verify_copy(copied)
+            if invalidate_sessions and copied.execute('PRAGMA journal_mode = WAL').fetchone()[0] != 'wal':
+                raise click.ClickException('The restore destination does not support SQLite WAL mode.')
         with temporary.open('rb') as file:
             os.fsync(file.fileno())
         # Publish the verified inode atomically without replacing even a concurrently created target.

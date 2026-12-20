@@ -11,14 +11,12 @@ import qrcode
 from flask import Blueprint, current_app, g, jsonify, request
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from .core import audit, body, fail, get_db, now_iso, write
+from .core import SESSION_IDLE, SESSION_MAX_AGE, audit, body, fail, get_db, now_iso, write
 
 bp = Blueprint("auth", __name__, url_prefix="/api")
 ROLES = frozenset({"admin", "ops_mgr", "inspector", "supervisor", "coordinator", "tech", "auditor"})
-SESSION_MAX_AGE = 8 * 60 * 60
-SESSION_IDLE = 30 * 60
 RATE_WINDOW = 10 * 60
-PASSWORD_HASH_METHOD = "scrypt:32768:8:1"
+PASSWORD_HASH_METHOD = "scrypt:32768:8:3"
 # The dummy check keeps failed logins for unknown usernames on the same code path.
 DUMMY_HASH = generate_password_hash(secrets.token_hex(32), method=PASSWORD_HASH_METHOD)
 USERNAME = re.compile(r"[a-z0-9][a-z0-9._-]{2,63}\Z", re.ASCII)
@@ -123,7 +121,9 @@ def limit_attempts(scope, *identifiers):
                    RETURNING attempts""",
                 (bucket, now + RATE_WINDOW, count),
             ).fetchone()
-            limited |= updated is None
+            if updated is None:
+                limited = True
+                break
     if limited:
         fail("try_again_later", 429)
 
@@ -143,6 +143,10 @@ def password_value(value):
 def password_input(value):
     return (isinstance(value, str) and 0 < len(value) <= 128
             and not any(unicodedata.category(character) == "Cs" for character in value))
+
+
+def hash_password(password):
+    return generate_password_hash(password_value(password), method=PASSWORD_HASH_METHOD)
 
 
 def display_name(value):
@@ -175,7 +179,7 @@ def create_user(username, password, name, role="admin", region="ALL"):
     username = username_value(username)
     name = display_name(name)
     role = role_value(role)
-    password_hash = generate_password_hash(password_value(password), method=PASSWORD_HASH_METHOD)
+    password_hash = hash_password(password)
     with write() as db:
         if db.execute("SELECT 1 FROM users WHERE username = ?", (username,)).fetchone():
             fail("username_taken", 409)
@@ -311,7 +315,7 @@ def change_password():
     new_password = password_value(data.get("newPassword"))
     if secrets.compare_digest(current.encode("utf-8"), new_password.encode("utf-8")):
         fail("password_unchanged")
-    updated_hash = generate_password_hash(new_password, method=PASSWORD_HASH_METHOD)
+    updated_hash = hash_password(new_password)
     with write() as db:
         result = db.execute("UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ? AND password_hash = ?",
                             (updated_hash, now_iso(), g.user["id"], g.account["password_hash"]))
@@ -350,7 +354,7 @@ def update_user(username, data):
         fail("invalid_input")
     if name == g.user["username"]:
         fail("cannot_change_own_account", 403)
-    new_hash = generate_password_hash(password_value(data["password"]), method=PASSWORD_HASH_METHOD) if "password" in data else None
+    new_hash = hash_password(data["password"]) if "password" in data else None
     with write() as db:
         target = db.execute(ACCOUNT + " WHERE u.username = ?", (name,)).fetchone()
         if not target:

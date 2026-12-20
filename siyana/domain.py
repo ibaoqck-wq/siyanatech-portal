@@ -11,10 +11,10 @@ import sqlite3
 import unicodedata
 import uuid
 
-from flask import Blueprint, Response, g, request, url_for
+from flask import Blueprint, Response, g, request, stream_with_context, url_for
 from PIL import Image, ImageOps
 
-from .core import audit, body, fail, write
+from .core import audit, body, fail, get_db, write
 
 bp = Blueprint("maintenance", __name__, url_prefix="/api")
 
@@ -107,11 +107,14 @@ def image_bytes(value):
 
 def ticket_scope():
     region = g.user["region_id"]
-    technician = g.user["id"] if g.user["role"] == "tech" else None
-    return (
-        "(? IS NULL OR r.id=?) AND (? IS NULL OR t.assigned_to IS NULL OR t.assigned_to=?)",
-        (region, region, technician, technician),
-    )
+    clauses, parameters = [], []
+    if region is not None:
+        clauses.append("r.id=?")
+        parameters.append(region)
+    if g.user["role"] == "tech":
+        clauses.append("(t.assigned_to IS NULL OR t.assigned_to=?)")
+        parameters.append(g.user["id"])
+    return " AND ".join(clauses) or "1=1", parameters
 
 
 def select_ticket(order_id):
@@ -143,7 +146,7 @@ def ticket_json(row):
     }
 
 
-def query_tickets():
+def ticket_query():
     scope, parameters = ticket_scope()
     clauses = [scope]
     arguments = list(parameters)
@@ -168,12 +171,12 @@ def query_tickets():
         )
         arguments.append(search)
     query = TICKET_SELECT + " WHERE " + " AND ".join(clauses) + " ORDER BY t.id DESC"
-    return g.db.execute(query, arguments)
+    return query, arguments
 
 
 @bp.get("/tickets")
 def tickets():
-    return {"tickets": [ticket_json(row) for row in query_tickets()]}
+    return {"tickets": [ticket_json(row) for row in g.db.execute(*ticket_query())]}
 
 
 def safe_csv_cell(value):
@@ -185,18 +188,28 @@ def safe_csv_cell(value):
 @bp.get("/tickets.csv")
 def export_tickets():
     require_roles(REPORT_ROLES)
-    output = io.StringIO(newline="")
-    output.write("\ufeff")
-    writer = csv.writer(output)
-    writer.writerow(("أمر العمل", "المنطقة", "المدرسة", "العطل", "الأولوية", "المبلغ", "الفني", "الحالة", "التاريخ UTC"))
-    for row in query_tickets():
-        fields = (
-            row["order_id"], row["region"], row["school"], row["device"], row["sla"],
-            row["reporter"], row["completed_by"], PHASES[row["phase"]], row["created_at"],
-        )
-        writer.writerow(safe_csv_cell(value) for value in fields)
+    query, arguments = ticket_query()
+
+    def stream_report():
+        output = io.StringIO(newline="")
+        output.write("\ufeff")
+        writer = csv.writer(output)
+        writer.writerow(("أمر العمل", "المنطقة", "المدرسة", "العطل", "الأولوية", "المبلغ", "الفني", "الحالة", "تاريخ الإنشاء"))
+        for row in get_db().execute(query, arguments):
+            fields = (
+                row["order_id"], row["region"], row["school"], row["device"], row["sla"],
+                row["reporter"], row["completed_by"], PHASES[row["phase"]], row["created_at"],
+            )
+            writer.writerow(safe_csv_cell(value) for value in fields)
+            if output.tell() >= 16_384:
+                yield output.getvalue()
+                output.seek(0)
+                output.truncate()
+        if output.tell():
+            yield output.getvalue()
+
     return Response(
-        output.getvalue(),
+        stream_with_context(stream_report()),
         content_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": 'attachment; filename="maintenance-tickets.csv"'},
     )
