@@ -181,6 +181,64 @@ def check_public_offline_shell(browser, site):
         expect(page.locator('#app-wrapper')).to_be_visible()
 
 
+def check_offline_logout(browser, site):
+    with browser.new_context(viewport={'width': 390, 'height': 844}, service_workers='block') as context:
+        page = context.new_page()
+        logout_path = site + '/api/auth/logout'
+        session_path = site + '/api/auth/session'
+        errors = []
+        page.on('pageerror', lambda error: errors.append(str(error)))
+
+        def expect_local_lock():
+            expect(page.locator('#app-wrapper')).to_be_hidden()
+            expect(page.locator('#login-screen')).to_be_visible()
+            expect(page.locator('#logout-status')).to_be_visible()
+            expect(page.locator('#login-submit')).to_be_disabled()
+            expect(page.locator('#login-pass')).to_have_value('')
+            expect(page.locator('#user-role-badge')).not_to_contain_text('Fixture Administrator')
+            expect(page.locator('#toast-container')).to_be_empty()
+            assert page.evaluate('Object.entries(sessionStorage)') == [['siyana:logout-pending', '1']]
+
+        def expect_server_logout():
+            expect(page.locator('#logout-status')).to_be_hidden()
+            expect(page.locator('#logout-retry')).to_be_hidden()
+            expect(page.locator('#login-submit')).to_be_enabled()
+            expect(page.locator('#login-user')).to_be_focused()
+            assert context.request.get(session_path).json() == {'user': None}
+            assert page.evaluate('Object.entries(sessionStorage)') == []
+
+        login(page, site, 'browser_admin')
+        context.set_offline(True)
+        page.locator('[data-action="logout"]').click()
+        expect_local_lock()
+        expect(page.locator('#logout-retry')).to_be_disabled()
+        # APIRequestContext shares cookies, and is unaffected by renderer offline mode.
+        assert context.request.get(session_path).json()['user']['username'] == 'browser_admin'
+        with page.expect_response(logout_path) as automatic_retry:
+            context.set_offline(False)
+        assert automatic_retry.value.status == 200
+        expect_server_logout()
+
+        login(page, site, 'browser_admin')
+        page.route(logout_path, lambda route: route.fulfill(status=503, json={'error': 'service_unavailable'}))
+        with page.expect_response(logout_path):
+            page.locator('[data-action="logout"]').click()
+        expect_local_lock()
+        expect(page.locator('#logout-retry')).to_be_enabled()
+
+        requested = []
+        page.on('request', lambda request: requested.append(request.url))
+        page.reload(wait_until='networkidle')
+        expect_local_lock()
+        assert session_path not in requested, 'Pending logout must not rehydrate the workspace on reload'
+        page.unroute(logout_path)
+        with page.expect_response(logout_path) as explicit_retry:
+            page.locator('#logout-retry').click()
+        assert explicit_retry.value.status == 200
+        expect_server_logout()
+        assert not errors, errors
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--engine', choices=('chromium', 'webkit', 'firefox'), default='chromium')
@@ -198,6 +256,9 @@ def main():
             with serve() as site:
                 check_public_offline_shell(browser, site)
             print('chromium: public-only cache, offline reload, private session denial, reconnect passed', flush=True)
+            with serve() as site:
+                check_offline_logout(browser, site)
+            print('chromium: offline sign-out, session revocation and safe retry passed', flush=True)
 
 
 if __name__ == '__main__':

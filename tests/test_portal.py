@@ -17,7 +17,8 @@ import zlib
 import pyotp
 
 from siyana import create_app
-from siyana.auth import create_user
+from siyana.auth import create_user, hash_token
+from siyana.core import SESSION_IDLE, SESSION_MAX_AGE
 
 
 BASE = 'http://localhost'
@@ -124,6 +125,19 @@ class PortalTests(unittest.TestCase):
         self.expect_status(self.write(self.admin, 'POST', '/api/regions', {'name': 'MISSING'}, token=''), 403)
         self.expect_status(self.write(self.admin, 'POST', '/api/regions', {'name': 'MISCOMPARE'}, token='invalid'), 403)
         self.assertEqual(set(self.admin.get('/api/regions').json['regions']), {REGION, OTHER_REGION})
+
+    def test_server_enforces_idle_and_absolute_session_expiry(self):
+        for column, maximum_age in (('last_seen', SESSION_IDLE), ('created_at', SESSION_MAX_AGE)):
+            with self.subTest(column=column):
+                client = self.connect('qa_admin')
+                csrf = self.session(client)['csrfToken']
+                token = hash_token(client.get_cookie('siyana_session').value)
+                with closing(sqlite3.connect(self.database)) as db, db:
+                    db.execute(f'UPDATE sessions SET {column}={column}-? WHERE token_hash=?',
+                               (maximum_age + 1, token))
+                self.expect_status(client.get('/api/regions'), 401)
+                self.expect_status(self.write(client, 'POST', '/api/regions', {'name': 'EXPIRED'}, token=csrf), 401)
+                self.assertIsNone(self.session(client)['user'])
 
     def test_seven_roles_area_and_privileged_api_separation(self):
         self.expect_status(self.ticket(self.admin, 'E-01'), 201, 200)

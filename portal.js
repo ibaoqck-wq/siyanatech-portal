@@ -839,8 +839,8 @@ async function handleRenameRegion(oldName) {
 }
 
 async function handleDeleteRegion(name) {
-    if (confirm(choose(`هل تريد حذف منطقة ${name}؟`, `Delete region ${name}?`))) {
-        await save('DELETE', regionPath(name), {}, choose('حُذفت المنطقة.', 'Region deleted.'));
+    if (confirm(choose(`هل تريد أرشفة منطقة ${name}؟ ستُحفظ البلاغات السابقة.`, `Archive region ${name}? Existing work orders will be retained.`))) {
+        await save('DELETE', regionPath(name), {}, choose('أُرشفت المنطقة.', 'Region archived.'));
     }
 }
 
@@ -860,8 +860,8 @@ async function handleEditSchool(region, index) {
 
 async function handleDeleteSchool(region, index) {
     const name = regions[region]?.[index];
-    if (name && confirm(choose(`هل تريد حذف مدرسة ${name}؟`, `Delete school ${name}?`))) {
-        await save('DELETE', schoolPath(region, name), {}, choose('حُذفت المدرسة.', 'School deleted.'));
+    if (name && confirm(choose(`هل تريد أرشفة مدرسة ${name}؟ ستُحفظ البلاغات السابقة.`, `Archive school ${name}? Existing work orders will be retained.`))) {
+        await save('DELETE', schoolPath(region, name), {}, choose('أُرشفت المدرسة.', 'School archived.'));
     }
 }
 
@@ -1529,7 +1529,7 @@ function renderExcelDatabaseView() {
             let adminSchoolControls = (currentUser && currentUser.role === 'admin') ? `
                 <span class="school-actions">
                     <button type="button" data-action="handleEditSchool" ${actionArguments(reg, idx)} aria-label="${choose('تعديل المدرسة', 'Edit school')}: ${escapeHTML(s)}" class="text-indigo-600 hover:text-indigo-800"><i class="fa-solid fa-pen-to-square text-[10px]" aria-hidden="true"></i></button>
-                    <button type="button" data-action="handleDeleteSchool" ${actionArguments(reg, idx)} aria-label="${choose('حذف المدرسة', 'Delete school')}: ${escapeHTML(s)}" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash text-[10px]" aria-hidden="true"></i></button>
+                    <button type="button" data-action="handleDeleteSchool" ${actionArguments(reg, idx)} aria-label="${choose('أرشفة المدرسة', 'Archive school')}: ${escapeHTML(s)}" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash text-[10px]" aria-hidden="true"></i></button>
                 </span>
             ` : '';
 
@@ -1544,7 +1544,7 @@ function renderExcelDatabaseView() {
         let adminRegionControls = (currentUser && currentUser.role === 'admin') ? `
             <div class="flex items-center gap-1.5">
                 <button data-action="handleRenameRegion" ${actionArguments(reg)} class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold px-2.5 py-1 rounded-lg border border-indigo-200 transition"><i class="fa-solid fa-pen ml-1"></i> ${choose('تعديل الاسم', 'Rename region')}</button>
-                <button data-action="handleDeleteRegion" ${actionArguments(reg)} class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-2.5 py-1 rounded-lg border border-rose-200 transition"><i class="fa-solid fa-trash ml-1"></i> ${choose('حذف المنطقة', 'Delete region')}</button>
+                <button data-action="handleDeleteRegion" ${actionArguments(reg)} class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-2.5 py-1 rounded-lg border border-rose-200 transition"><i class="fa-solid fa-trash ml-1" aria-hidden="true"></i> ${choose('أرشفة المنطقة', 'Archive region')}</button>
             </div>
         ` : '';
 
