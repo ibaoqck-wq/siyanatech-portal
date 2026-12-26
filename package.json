@@ -1,0 +1,13 @@
+{
+  "name": "siyanatech-portal",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build:ui": "tailwindcss -c tailwind.config.cjs -i assets/ui-source.css -o assets/ui/utilities.css --minify && node tools/build-ui.cjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/cairo": "5.3.1",
+    "@fortawesome/fontawesome-free": "6.7.2",
+    "tailwindcss": "3.4.19"
+  }
+}

@@ -1,0 +1,413 @@
+:root {
+  color-scheme: light;
+  font-family: Cairo, system-ui, sans-serif;
+  --portal-ink: #172344;
+  --portal-muted: #465674;
+  --portal-surface: #fff;
+  --portal-canvas: #edf2fa;
+  --portal-border: #ced8e8;
+  --portal-primary: #28379b;
+  --portal-navy: #17245b;
+  --portal-focus: #154ab0;
+}
+
+[hidden] { display: none !important; }
+
+body.portal-body {
+  min-width: 0;
+  background: var(--portal-canvas);
+  color: var(--portal-ink);
+  font-family: Cairo, system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 3px solid var(--portal-focus);
+  outline-offset: 3px;
+}
+
+.portal-app:not(.hidden) { display: flex; }
+.login-screen.hidden, .portal-app.hidden { display: none; }
+
+.portal-header {
+  color: #fff;
+  background: linear-gradient(120deg, #172451, #25316f);
+  border-color: #3a4780;
+  box-shadow: 0 5px 18px #15294b20;
+}
+
+.portal-header :focus-visible, .portal-navigation :focus-visible { outline-color: #ffd58a; }
+
+.portal-toolbar { max-width: 91rem; }
+
+.portal-navigation { min-width: 0; }
+
+.portal-navigation button[aria-current="page"], .portal-navigation button[aria-selected="true"] {
+  background: #fff;
+  color: #17245b;
+}
+
+.portal-main { max-width: 91rem; min-width: 0; }
+
+.portal-main section { min-width: 0; }
+
+.portal-main section :is(input, textarea, select) {
+  min-width: 0;
+  color: var(--portal-ink);
+}
+
+.portal-main :is(.shadow-sm, .shadow-xs, .shadow-2xs).bg-white {
+  box-shadow: 0 2px 4px #14264f08, 0 8px 30px #2b4b7b0a;
+}
+
+.portal-main table { text-align: start; }
+
+.portal-main [role="region"][tabindex] { border-radius: .65rem; }
+
+.portal-main [role="region"][tabindex]:focus-visible { outline-offset: -3px; }
+
+.portal-main th { text-align: start; }
+
+.portal-main td { overflow-wrap: anywhere; }
+
+#recent-tickets-table td:first-child { white-space: nowrap; }
+
+.portal-main :is(button, .attachment-control) { min-height: 2.5rem; }
+
+.school-actions {
+  display: inline-flex;
+  gap: .25rem;
+  border-inline-start: 1px solid var(--portal-border);
+  margin-inline-start: .45rem;
+  padding-inline-start: .35rem;
+}
+
+.school-actions button { min-inline-size: 2.75rem; border-radius: .45rem; }
+
+.portal-main .text-slate-400 { color: #526478; }
+
+.portal-main .text-amber-600 { color: #90520c; }
+
+.portal-main .text-emerald-600 { color: #067044; }
+
+.portal-main .bg-emerald-600 { background: #087546; }
+
+.portal-main .bg-amber-600 { background: #9b5010; }
+
+.portal-main button.bg-emerald-600:hover { background: #065b38; }
+
+.portal-main form label { line-height: 1.6; }
+
+.portal-main .attachment-control:focus-within {
+  border-color: var(--portal-focus);
+  outline: 3px solid var(--portal-focus);
+  outline-offset: 3px;
+}
+
+.portal-main .attachment-control label { min-height: 5rem; justify-content: center; }
+
+.portal-main .text-right { text-align: start; }
+
+.portal-main .page-title {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 850;
+  line-height: 1.4;
+}
+
+.report-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(10rem, 1fr);
+  gap: .75rem 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--portal-border);
+}
+
+.report-filters label { display: block; font-weight: 700; font-size: .875rem; margin-block-end: .2rem; }
+
+.report-filters :is(input, select) {
+  width: 100%;
+  min-height: 2.6rem;
+  border: 1px solid #a5b5d0;
+  border-radius: .8rem;
+  padding: .45rem .75rem;
+  background: #f8faff;
+}
+
+.login-screen {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 4rem);
+  background: radial-gradient(ellipse at top right, #cbd9f5, transparent 66%), var(--portal-canvas);
+}
+
+.login-card {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1fr);
+  width: min(100%, 64rem);
+  min-height: 31rem;
+  overflow: hidden;
+  border: 1px solid #cbd8ec;
+  border-radius: 1.65rem;
+  background: var(--portal-surface);
+  box-shadow: 0 30px 75px #17245b1c;
+}
+
+.login-brand {
+  padding: clamp(1.35rem, 4vw, 3rem);
+  color: #f1f4ff;
+  background: radial-gradient(ellipse at bottom right, #35468f, transparent 70%), var(--portal-navy);
+}
+
+.brand-symbol {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid #b9c7ff66;
+  border-radius: .8rem;
+  background: #e7eeff18;
+  color: #ffdb8c;
+  font-size: 1.3rem;
+  margin-block-end: 1.2rem;
+}
+
+.login-brand-title {
+  max-width: 9ch;
+  font-size: clamp(1.45rem, 4.9vw, 3.15rem);
+  font-weight: 900;
+  letter-spacing: -.02em;
+  line-height: 1.14;
+  text-align: start;
+  unicode-bidi: isolate;
+}
+
+.login-brand-intro { color: #e1e9ff; font-weight: 650; line-height: 1.65; margin-block: 1.2rem 1.5rem; }
+
+.login-roles {
+  padding: .9rem 1rem;
+  color: #eef3ff;
+  border: 1px solid #d6dfff43;
+  border-radius: .9rem;
+  background: #f8faff10;
+}
+
+.login-roles h2 { font-weight: 800; margin-block-end: .45rem; }
+
+.login-roles ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: .25rem;
+  column-gap: .6rem;
+  padding-inline-start: .9rem;
+  list-style: disc;
+  font-size: .825rem;
+  line-height: 1.6;
+}
+
+.login-form-pane {
+  min-width: 0;
+  padding: clamp(1.25rem, 4vw, 2.8rem);
+  align-self: center;
+}
+
+.login-toolbar { display: flex; justify-content: flex-end; margin-block-end: .75rem; }
+
+.login-form-pane h1 {
+  margin: 0;
+  color: var(--portal-navy);
+  font-size: clamp(1.55rem, 4vw, 2.1rem);
+  line-height: 1.4;
+  font-weight: 900;
+}
+
+.login-help {
+  margin: .45rem 0 1.05rem;
+  color: var(--portal-muted);
+  line-height: 1.7;
+}
+
+.login-form-pane form label { display: block; margin-block-end: .3rem; font-weight: 760; }
+
+.login-form-pane form input {
+  width: 100%;
+  min-height: 2.85rem;
+  border: 1px solid #9caecd;
+  border-radius: .8rem;
+  background: #f9fbff;
+  padding: .55rem .8rem;
+  font-size: 1rem;
+  color: var(--portal-ink);
+}
+
+.language-button, .login-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-height: 2.55rem;
+  border: 1px solid #9caecd;
+  border-radius: .75rem;
+  padding: .36rem .9rem;
+  background: #f8faff;
+  color: var(--portal-navy);
+  font-weight: 780;
+  line-height: 1.45;
+}
+
+.language-button:hover { background: #e8eeff; }
+
+.login-submit {
+  width: 100%;
+  min-height: 3rem;
+  color: #fff;
+  background: var(--portal-primary);
+  border-color: var(--portal-primary);
+}
+
+.login-submit:hover { background: #222e86; }
+
+button:disabled { opacity: .63; cursor: not-allowed; }
+
+.installation-controls { margin-block-start: 1rem; color: var(--portal-muted); font-size: .85rem; }
+
+.installation-controls:empty { display: none; }
+
+.portal-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(100% - 2rem, 36rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 1.2rem;
+  border: 1px solid var(--portal-border);
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--portal-ink);
+  overflow: auto;
+}
+
+.portal-dialog::backdrop { background: #121b36b8; }
+
+.image-dialog { width: min(100% - 2rem, 54rem); }
+
+.dialog-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  margin-block-end: .65rem;
+}
+
+.portal-dialog h2, .dialog-toolbar h2 { font-weight: 850; }
+
+.image-dialog img { display: block; max-width: 100%; max-height: 72dvh; margin-inline: auto; object-fit: contain; }
+
+.portal-toasts { inset-inline-start: 1.25rem; max-width: min(29rem, calc(100vw - 2.5rem)); }
+
+.toast-notification { animation: toast-enter 200ms ease-out both; }
+
+@keyframes toast-enter {
+  from { opacity: 0; transform: translateY(.45rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.network-status {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 51;
+  margin: 0;
+  padding: .6rem 1rem;
+  color: #692f09;
+  border-block-end: 1px solid #c99558;
+  background: #fff1d9;
+  text-align: center;
+  font-weight: 800;
+}
+
+.skip-link { position: fixed; transform: translateY(-180%); inset-inline-start: 1rem; z-index: 60; }
+
+.skip-link:focus {
+  margin-block: .65rem;
+  transform: none;
+  border-radius: .6rem;
+  padding: .35rem .75rem;
+  color: var(--portal-navy);
+  background: #fff;
+}
+
+.portal-app footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: .65rem 1rem;
+  padding-inline: 1rem;
+}
+
+.offline-page {
+  max-width: 36rem;
+  margin: auto;
+  padding: 1.4rem;
+  color: var(--portal-ink);
+  font-family: Cairo, system-ui, sans-serif;
+  line-height: 1.7;
+}
+
+.offline-page :is(h1, h2) { line-height: 1.4; }
+
+.offline-page a { color: var(--portal-primary); }
+
+.offline-secondary { border-top: 1px solid var(--portal-border); margin-top: 1.2rem; }
+
+@media (max-width: 42rem) {
+  .login-screen { align-items: start; }
+  .login-card { grid-template-columns: minmax(0, 1fr); border-radius: 1.05rem; }
+  .login-brand { order: 2; padding: 1.2rem; }
+  .login-brand-title { max-width: none; }
+  .brand-symbol { width: 2.4rem; height: 2.4rem; margin-block-end: .55rem; }
+  .login-brand-intro { margin-block: .55rem .75rem; }
+  .portal-toolbar > * { max-width: 100%; }
+  .portal-main :is(input:not([type="file"]), select, textarea),
+  .portal-dialog :is(input, select, textarea) { font-size: 1rem; }
+  .portal-main :is(button, .attachment-control) { min-height: 2.75rem; }
+  .portal-navigation { width: 100%; }
+  .report-filters { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 24rem) {
+  .portal-main form, .portal-main section > .rounded-3xl { min-width: 0; }
+  .portal-main #tab-admin { padding: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::after, *::before { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+.portal-tab[aria-current="page"] {
+  color: var(--portal-navy);
+  background: #fff;
+}
+
+.portal-dialog form, .account-section {
+  display: grid;
+  gap: .75rem;
+}
+
+.portal-dialog form + form, .account-section + .account-section {
+  margin-block-start: 1.2rem;
+  padding-block-start: 1.2rem;
+  border-block-start: 1px solid var(--portal-border);
+}
+
+.portal-dialog form :is(input, select), .account-section :is(input, select) {
+  max-width: 100%;
+  width: 100%;
+  min-height: 2.55rem;
+  border: 1px solid #9caecd;
+  border-radius: .65rem;
+  background: #f9fbff;
+  color: var(--portal-ink);
+  padding: .35rem .55rem;
+}
+
+.portal-dialog form button, .account-section button { min-height: 2.55rem; }
