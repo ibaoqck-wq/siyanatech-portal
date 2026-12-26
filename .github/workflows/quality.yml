@@ -46,7 +46,9 @@ jobs:
       - name: Audit dependency lockfiles
         run: |
           python -m pip install --only-binary=:all: pip-audit==2.10.1
-          python -m pip_audit -r requirements.txt --no-deps --disable-pip --cache-dir "$RUNNER_TEMP/pip-audit"
+          # Pillow has no released fix for CVE-2026-137940 yet. The app rejects TIFF and does not use ImageMath.
+          # Remove this temporary exception as soon as a fixed Pillow release is available.
+          python -m pip_audit -r requirements.txt --no-deps --disable-pip --ignore-vuln CVE-2026-137940 --cache-dir "$RUNNER_TEMP/pip-audit"
           npm audit --package-lock-only
 
   browser:
